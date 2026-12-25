@@ -1,0 +1,60 @@
+{
+  "_index-Dq7h7Pqt.js": {
+    "file": "assets/index-Dq7h7Pqt.js",
+    "name": "index"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-CS7QyPvV.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/filament/admin/theme.css": {
+    "file": "assets/theme-BzJ2fOso.css",
+    "src": "resources/css/filament/admin/theme.css",
+    "isEntry": true
+  },
+  "resources/css/frontend.css": {
+    "file": "assets/frontend-qGgsDZmD.css",
+    "src": "resources/css/frontend.css",
+    "isEntry": true
+  },
+  "resources/css/login.css": {
+    "file": "assets/login-DAQgmEbr.css",
+    "src": "resources/css/login.css",
+    "isEntry": true
+  },
+  "resources/css/registration.css": {
+    "file": "assets/registration-Zw4xh7ES.css",
+    "src": "resources/css/registration.css",
+    "isEntry": true
+  },
+  "resources/css/verifyotp.css": {
+    "file": "assets/verifyotp-m-8UMp6P.css",
+    "src": "resources/css/verifyotp.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-CjWn8rQq.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_index-Dq7h7Pqt.js"
+    ]
+  },
+  "resources/js/bootstrap.js": {
+    "file": "assets/bootstrap-BYnI2D0y.js",
+    "name": "bootstrap",
+    "src": "resources/js/bootstrap.js",
+    "isEntry": true,
+    "imports": [
+      "_index-Dq7h7Pqt.js"
+    ]
+  },
+  "resources/js/frontend.js": {
+    "file": "assets/frontend-Ddqhud3Y.js",
+    "name": "frontend",
+    "src": "resources/js/frontend.js",
+    "isEntry": true
+  }
+}

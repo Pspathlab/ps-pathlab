@@ -1,0 +1,312 @@
+@config "../../../../tailwind.filament.config.js";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Admin shell */
+:root {
+    --admin-header-height: 4rem;
+    --admin-sidebar-width: 18rem;
+}
+
+html,
+body,
+.fi-body,
+.fi-layout,
+.fi-main-ctn,
+.fi-sidebar,
+.fi-sidebar-nav {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.fi-body::-webkit-scrollbar,
+.fi-layout::-webkit-scrollbar,
+.fi-main-ctn::-webkit-scrollbar,
+.fi-sidebar::-webkit-scrollbar,
+.fi-sidebar-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.fi-simple-layout,
+.fi-sidebar-nav,
+.fi-sidebar-header,
+.fi-topbar nav {
+    background: linear-gradient(90deg, #057AE1 0%, #01D57F 100%);
+}
+
+.fi-topbar {
+    backdrop-filter: blur(14px);
+}
+
+.fi-topbar nav {
+    min-height: var(--admin-header-height);
+    border-bottom: 1px solid rgb(255 255 255 / 18%);
+}
+
+.fi-logo {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #ffffff;
+}
+
+.fi-sidebar {
+    width: min(var(--admin-sidebar-width), 88vw) !important;
+    overflow-x: hidden !important;
+}
+
+.fi-sidebar-header {
+    min-height: var(--admin-header-height);
+    border-color: rgb(255 255 255 / 18%) !important;
+}
+
+.fi-sidebar-nav {
+    gap: 1.25rem;
+    padding: 1.25rem 1rem;
+    overflow-x: hidden !important;
+}
+
+.fi-sidebar-nav-groups,
+.fi-sidebar-group,
+.fi-sidebar-group-items,
+.fi-sidebar-sub-group-items,
+.fi-sidebar-item,
+.fi-sidebar-item-button {
+    max-width: 100%;
+}
+
+.fi-sidebar-group-label,
+.fi-sidebar-item-label,
+.fi-sidebar-item-icon,
+.fi-sidebar-group-icon,
+.fi-sidebar-group-collapse-button,
+.fi-sidebar-header .fi-icon-btn,
+.fi-sidebar-header .fi-icon-btn-icon {
+    color: #ffffff !important;
+}
+
+.fi-sidebar-item-button {
+    min-height: 2.5rem;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+}
+
+.fi-sidebar-item-label {
+    min-width: 0;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
+    line-height: 1.25rem;
+}
+
+.fi-sidebar-group-label {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0;
+}
+
+.fi-sidebar-group-items > .fi-sidebar-item > .fi-sidebar-item-button .fi-sidebar-item-label,
+.fi-sidebar-nav-groups > .fi-sidebar-item > .fi-sidebar-item-button .fi-sidebar-item-label {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0;
+}
+
+.fi-sidebar-group-items > .fi-sidebar-item > .fi-sidebar-item-button .fi-sidebar-item-icon,
+.fi-sidebar-nav-groups > .fi-sidebar-item > .fi-sidebar-item-button .fi-sidebar-item-icon {
+    stroke-width: 2.4;
+}
+
+.fi-sidebar-sub-group-items .fi-sidebar-item-label {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    opacity: 1;
+}
+
+.fi-sidebar-sub-group-items .fi-sidebar-item-button {
+    min-height: 2.125rem;
+    padding-left: 0.375rem !important;
+    padding-right: 0.375rem !important;
+    align-items: flex-start !important;
+}
+
+.fi-sidebar-item-button:hover,
+.fi-sidebar-item.fi-active .fi-sidebar-item-button {
+    background: rgb(255 255 255 / 18%) !important;
+    color: #ffffff !important;
+}
+
+.fi-sidebar-item-button:hover .fi-sidebar-item-label,
+.fi-sidebar-item-button:hover .fi-sidebar-item-icon,
+.fi-sidebar-item.fi-active .fi-sidebar-item-label,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+    color: #ffffff !important;
+}
+
+.fi-sidebar-header .fi-icon-btn {
+    background: rgb(255 255 255 / 18%) !important;
+    border: 1px solid rgb(255 255 255 / 28%);
+}
+
+.fi-sidebar-header .fi-icon-btn:hover,
+.fi-sidebar-header .fi-icon-btn:focus-visible {
+    background: #ffffff !important;
+    color: #057AE1 !important;
+}
+
+.fi-sidebar-header .fi-icon-btn:hover .fi-icon-btn-icon,
+.fi-sidebar-header .fi-icon-btn:focus-visible .fi-icon-btn-icon {
+    color: #057AE1 !important;
+}
+
+/* Page width and spacing */
+.fi-main,
+.fi-page,
+.fi-page-content {
+    width: 100%;
+    max-width: 100% !important;
+}
+
+.fi-main {
+    padding: 0.875rem !important;
+}
+
+.fi-main.mx-auto,
+.fi-page.mx-auto,
+.fi-page-content.mx-auto {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+@media (min-width: 768px) {
+    .fi-main {
+        padding: 1.25rem !important;
+    }
+}
+
+@media (min-width: 1280px) {
+    .fi-main {
+        padding: 1.75rem !important;
+    }
+}
+
+/* Dashboard cards and widgets */
+.fi-wi,
+.fi-section,
+.fi-ta-ctn {
+    border-radius: 0.75rem !important;
+}
+
+.fi-wi-stats-overview-stats-ctn {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)) !important;
+}
+
+/* Admin tables */
+.fi-ta {
+    max-width: 100%;
+}
+
+.fi-ta-content,
+.fi-ta-table-container {
+    width: 100%;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+
+.fi-ta-table {
+    width: max-content !important;
+    min-width: 100% !important;
+}
+
+.fi-ta-header-cell,
+.fi-ta-cell {
+    vertical-align: middle;
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell-label,
+.fi-ta-cell,
+.fi-ta-text,
+.fi-ta-table th,
+.fi-ta-table td,
+.fi-ta-badge,
+.fi-ta-actions {
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: keep-all !important;
+}
+
+@media (max-width: 767px) {
+    .fi-topbar nav {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    .fi-sidebar-nav {
+        padding: 1rem 0.875rem;
+    }
+
+    .fi-header {
+        gap: 0.75rem;
+    }
+
+    .fi-header-heading {
+        font-size: clamp(1.25rem, 8vw, 1.875rem) !important;
+        line-height: 1.15 !important;
+    }
+
+    .fi-header-actions,
+    .fi-ta-header-toolbar,
+    .fi-ta-filters {
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    .fi-header-actions,
+    .fi-ta-header-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .fi-btn {
+        min-height: 2.5rem;
+    }
+
+    .fi-ta-content {
+        margin-left: -0.875rem;
+        margin-right: -0.875rem;
+    }
+
+    .fi-ta-table {
+        min-width: 680px;
+    }
+
+    .fi-ta-cell,
+    .fi-ta-header-cell {
+        padding-left: 0.625rem !important;
+        padding-right: 0.625rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .fi-logo {
+        font-size: 1.375rem;
+    }
+
+    .fi-ta-table {
+        min-width: 620px;
+    }
+}
