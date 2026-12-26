@@ -25,14 +25,26 @@ class CartController extends Controller
             $city = $request->input('city');
             $cart = session()->get('cart', []);
 
-            // Check existing lab in cart
-            $existingLabId = null;
+            // Check existing lab and schedule in cart
+            $existingLabId = $request->input('requested_lab_id', null);
             $existingLabName = null;
+            $existingServiceType = null;
+            $existingCollectionDate = null;
+            $existingCollectionTime = null;
+
             foreach ($cart as $item) {
-                if (!empty($item['lab_id'])) {
+                if (!empty($item['lab_id']) && !$existingLabId) {
                     $existingLabId = $item['lab_id'];
                     $existingLabName = $item['lab_name'];
-                    break;
+                }
+                if (!empty($item['service_type']) && !$existingServiceType) {
+                    $existingServiceType = $item['service_type'];
+                }
+                if (!empty($item['collection_date']) && !$existingCollectionDate) {
+                    $existingCollectionDate = $item['collection_date'];
+                }
+                if (!empty($item['collection_time']) && !$existingCollectionTime) {
+                    $existingCollectionTime = $item['collection_time'];
                 }
             }
 
@@ -91,8 +103,10 @@ class CartController extends Controller
                     'lab_name' => $mapping?->lab?->name ?? null,
                     'lab_address' => $mapping?->lab?->address ?? null,
                     'lab_service_type' => $mapping ? trim($mapping->service_type) : null,
-                    'service_type' => null,
-                    'reporting_time' => $mapping?->reporting_time ?? ($test->reporting_time ?? null),
+                    'service_type' => $existingServiceType,
+                    'collection_date' => $existingCollectionDate,
+                    'collection_time' => $existingCollectionTime,
+                    'reporting_time' => format_reporting_time($mapping?->reporting_time ?? ($test->reporting_time ?? null)),
                     'test_preparation' => $mapping?->test_preparation ?? ($test->test_preparation ?? null),
                 ];
             }
@@ -152,7 +166,10 @@ class CartController extends Controller
                     'lab_address' => $pMapping?->lab?->address ?? null,
                     'lab_service_type' => $pMapping ? trim($pMapping->service_type) : null,
                     'test_ids' => is_array($package->test_ids) ? $package->test_ids : ($package->tests ? $package->tests->pluck('id')->toArray() : []),
-                    'service_type' => null,
+                    'service_type' => $existingServiceType,
+                    'collection_date' => $existingCollectionDate,
+                    'collection_time' => $existingCollectionTime,
+                    'reporting_time' => format_reporting_time($pMapping?->reporting_time ?? ($package->reporting_time ?? null)),
                     'test_preparation' => $package->preparation ?? null,
                 ];
             }
@@ -202,7 +219,7 @@ class CartController extends Controller
                 'quantity' => 1,
                 'lab_id' => null,
                 'lab_name' => null,
-                'reporting_time' => $test->reporting_time ?? null,
+                'reporting_time' => format_reporting_time($test->reporting_time ?? null),
                 'test_preparation' => $test->test_preparation ?? null,
             ];
             session()->put('cart', $cart);
@@ -340,7 +357,7 @@ class CartController extends Controller
                     'lab_address' => $mapping->lab->address,
                     'lab_service_type' => trim($mapping->service_type),
                     'service_type' => null,
-                    'reporting_time' => $mapping->reporting_time ?? null,
+                    'reporting_time' => format_reporting_time($mapping->reporting_time ?? null),
                     'test_preparation' => $mapping->test_preparation ?? null,
                 ];
             }
@@ -386,6 +403,7 @@ class CartController extends Controller
                     'lab_service_type' => trim($pMapping->service_type),
                     'test_ids' => $package->packageMappings->pluck('test_id')->toArray(),
                     'service_type' => null,
+                    'reporting_time' => format_reporting_time($pMapping->reporting_time ?? ($package->reporting_time ?? null)),
                     'test_preparation' => $package->preparation ?? null,
                 ];
             }
@@ -517,6 +535,36 @@ class CartController extends Controller
         return response()->json(['success' => true]);
     }
 
+    public function updateBatchSlots(Request $request)
+    {
+        $request->validate([
+            'cart_ids' => 'required|array',
+            'service_type' => 'nullable|string',
+            'collection_date' => 'nullable|date',
+            'collection_time' => 'nullable|string',
+        ]);
+
+        $cart = session()->get('cart', []);
+
+        foreach ($request->cart_ids as $cartId) {
+            if (isset($cart[$cartId])) {
+                if ($request->service_type) {
+                    $cart[$cartId]['service_type'] = $request->service_type;
+                }
+                if ($request->collection_date) {
+                    $cart[$cartId]['collection_date'] = $request->collection_date;
+                }
+                if ($request->collection_time) {
+                    $cart[$cartId]['collection_time'] = $request->collection_time;
+                }
+            }
+        }
+
+        session()->put('cart', $cart);
+
+        return response()->json(['success' => true]);
+    }
+
     public function selectPatient(Request $request)
     {
         $mobile = auth('patient')->user()->mobile;
@@ -633,10 +681,12 @@ class CartController extends Controller
                 }
             }
             foreach ($packageIds as $packageId) {
-                $mapping = PackageMapping::where('lab_id', $lab->id)->where('package_id', $packageId)->first();
+                $mapping = PackageMapping::with('package')->where('lab_id', $lab->id)->where('package_id', $packageId)->first();
                 if ($mapping) {
-                    $totalOfferPrice += $mapping->offer_price ?? 0;
-                    $totalMrpPrice += $mapping->mrp_price ?? $mapping->offer_price ?? 0;
+                    $pkgOffer = $mapping->offer_price ?? ($mapping->package ? ($mapping->package->offer_price ?? 0) : 0);
+                    $pkgMrp = $mapping->mrp_price ?? ($mapping->package ? ($mapping->package->mrp_price ?? $pkgOffer) : $pkgOffer);
+                    $totalOfferPrice += $pkgOffer;
+                    $totalMrpPrice += $pkgMrp;
                 }
             }
 

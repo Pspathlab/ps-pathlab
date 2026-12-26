@@ -678,7 +678,7 @@ class ReportCheckResource extends Resource
                     })
                     ->modalFooterActions([]),
             ])
-            ->defaultSort('report_approved_at', 'desc');
+            ->defaultSort('created_at', 'desc');
     }
 
     public static function getPages(): array

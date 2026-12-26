@@ -1,7 +1,7 @@
 @php
     use Illuminate\Support\Facades\Storage;
 
-    $filePath = $record->report_file ?? null;
+    $filePath = $reportFile ?? $record->report_file ?? null;
 
     // Normalize file path
     if ($filePath && !str_starts_with($filePath, 'reports/')) {

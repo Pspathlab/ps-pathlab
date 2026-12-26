@@ -11,7 +11,18 @@ class BookingPrintController extends Controller
 {
     public function print(Booking $booking)
     {
-        $booking->load(['patient', 'doctor', 'collectioncentre', 'collectionboy', 'client', 'labCenter', 'bookingTests.test', 'payments']);
+        $booking->load([
+            'patient',
+            'doctor',
+            'collectioncentre',
+            'collectionboy',
+            'client',
+            'labCenter',
+            'bookingTests.test',
+            'bookingTests.package',
+            'payments',
+            'createdBy',
+        ]);
 
         return view('bookings.print', compact('booking'));
     }
@@ -21,7 +32,8 @@ class BookingPrintController extends Controller
 	    $booking = Booking::with([
 	        'patient', 'client', 'doctor', 
 	        'collectioncentre', 'collectionboy', 
-	        'payments', 'bookingTests'
+	        'payments', 'bookingTests.test',
+            'bookingTests.package', 'createdBy'
 	    ])->findOrFail($id);
 
 	    $settings = PrintSetting::first();
@@ -32,9 +44,16 @@ class BookingPrintController extends Controller
 	public function printPdf($id)
     {
         $booking = Booking::with([
-            'patient','client','doctor',
-            'collectioncentre','collectionboy',
-            'payments','bookingTests.test','createdBy'
+            'patient',
+            'client',
+            'doctor',
+            'collectioncentre',
+            'collectionboy',
+            'labCenter',
+            'payments',
+            'bookingTests.test',
+            'bookingTests.package',
+            'createdBy',
         ])->findOrFail($id);
 
         $pdf = Pdf::loadView('bookings.print', compact('booking'))

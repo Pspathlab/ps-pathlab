@@ -182,7 +182,7 @@ body {
           </div>
 
           <div class="mb-2">
-            <div class="fw-semibold mb-1">Reporting Time: <span>{{ $mapping?->reporting_time ?? 'N/A' }}</span>
+            <div class="fw-semibold mb-1">Reporting Time: <span>{{ format_reporting_time($mapping?->reporting_time, '24 Hrs') }}</span>
             </div>
           </div>
 
@@ -213,7 +213,7 @@ body {
             </div>
 
             <div class="small mb-3">
-                Report Time: {{ $package->reporting_time ?? 'N/A' }}
+                Report Time: {{ format_reporting_time($package->reporting_time, '24 Hrs') }}
             </div>
 
             <div class="mt-auto d-flex justify-content-between align-items-center">
@@ -264,7 +264,7 @@ body {
                             data-selection-type="test" 
                             data-btn-style="primary" 
                             data-default-text="<i class='fa fa-cart-plus me-1'></i> Add To Cart" 
-                            onclick="toggleItemSelection({{ $test->id }}, '{{ addslashes($test->test_name) }}', 'test')">
+                            onclick="toggleItemSelection({{ $test->id }}, '{{ addslashes($test->test_name) }}', 'test', {{ $mapping?->offer_price ?? $test->price ?? 0 }})">
                         <i class="fa fa-cart-plus me-1"></i> Add To Cart
                     </button>
                 </div>

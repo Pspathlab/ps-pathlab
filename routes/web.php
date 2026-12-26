@@ -110,10 +110,11 @@ Route::get('/razorpay/callback/{appointment}', function (Appointment $appointmen
                 $wasPaid = $appointment->payment_status === 'paid';
                 $appointment->payment_status = 'paid';
                 $appointment->appointment_status = 'confirmed';
+                $appointment->transaction_id = $payment['id'];
                 $appointment->save();
 
                 if (!$wasPaid) {
-                    \App\Services\AppointmentEmailService::sendConfirmationInvoice($appointment);
+                    \App\Services\AppointmentEmailService::sendPaymentSuccessEmail($appointment);
                 }
                 return redirect()->route('booking.success', $appointment->id)->with('message', 'Payment successful!');
             }
@@ -121,7 +122,6 @@ Route::get('/razorpay/callback/{appointment}', function (Appointment $appointmen
         // If we reach here, payment was not successful/captured
         if ($appointment->payment_status !== 'paid' && $appointment->appointment_status !== 'cancelled') {
             $appointment->payment_status = 'failed';
-            $appointment->appointment_status = 'cancelled';
             $appointment->save();
             \App\Services\AppointmentEmailService::sendPaymentFailedEmail($appointment);
         }
@@ -257,6 +257,8 @@ Route::post('/addresses/store-ajax', [AddressController::class, 'storeAjax'])
 Route::get('/patient/{id}/addresses', [AddressController::class, 'byPatient']);
 Route::post('/cart/update-slot', [CartController::class, 'updateSlot'])
     ->name('cart.update.slot');
+Route::post('/cart/update-batch-slots', [CartController::class, 'updateBatchSlots'])
+    ->name('cart.update.batch-slots');
 
 
 Route::get('/checkout', [CheckoutController::class, 'index'])

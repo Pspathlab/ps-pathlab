@@ -26,7 +26,23 @@ class LabTestController extends Controller
         $departments = $departmentsQuery->get();
 
         $sampleTypes = \App\Models\Test::select('sample_type')->whereNotNull('sample_type')->where('sample_type', '!=', '')->distinct()->pluck('sample_type');
-        $reportTimes = \App\Models\LabTestMapping::select('reporting_time')->whereNotNull('reporting_time')->where('reporting_time', '!=', '')->distinct()->pluck('reporting_time');
+
+        $isRadiology = $request->filled('department') && in_array(1, (array)$request->department);
+        $reportTimes = \App\Models\LabTestMapping::select('reporting_time')
+            ->whereNotNull('reporting_time')
+            ->where('reporting_time', '!=', '')
+            ->whereHas('test', function($q) use ($isRadiology) {
+                if ($isRadiology) {
+                    $q->where('department_id', 1);
+                } else {
+                    $q->where('department_id', '!=', 1);
+                }
+            })
+            ->distinct()
+            ->pluck('reporting_time')
+            ->map(fn($t) => format_reporting_time($t))
+            ->unique()
+            ->values();
         $healthConcerns = \App\Models\HealthConcern::where('status', 1)->get();
 
         if ($request->filled('health_concern_name')) {
@@ -75,8 +91,24 @@ class LabTestController extends Controller
         }
 
         if ($request->filled('report_time')) {
-            $query->whereHas('labTestMappings', function($q) use ($request) {
-                $q->whereIn('reporting_time', (array)$request->report_time);
+            $selectedTimes = (array)$request->report_time;
+            $expandedTimes = [];
+            foreach ($selectedTimes as $t) {
+                $expandedTimes[] = $t;
+                $clean = format_reporting_time($t);
+                $expandedTimes[] = $clean;
+                if ($clean === '24 Hrs') {
+                    $expandedTimes = array_merge($expandedTimes, ['24 HOURS ', '24 HOURS', '24 Hrs.', '24 Hrs', 'With in 24 Hrs', 'within 24 hours', '24 hours']);
+                } elseif ($clean === '48 Hrs') {
+                    $expandedTimes = array_merge($expandedTimes, ['48 HOURS ', '48 HOURS', '48 Hrs.', '48 Hrs', '48 hours']);
+                } elseif ($clean === '72 Hrs') {
+                    $expandedTimes = array_merge($expandedTimes, ['72 HOURS ', '72 HOURS', '72 Hrs.', '72 Hrs', '72 hours']);
+                } elseif ($clean === '96 Hrs') {
+                    $expandedTimes = array_merge($expandedTimes, ['96 HOURS ', '96 HOURS', '96 Hrs.', '96 Hrs', '96 hours']);
+                }
+            }
+            $query->whereHas('labTestMappings', function($q) use ($expandedTimes) {
+                $q->whereIn('reporting_time', array_unique($expandedTimes));
             });
         }
 
@@ -486,111 +518,21 @@ class LabTestController extends Controller
                 ->get();
         }
 
-        $testIds = $selectedTests->pluck('id')->toArray();
-        $packageIds = $selectedPackages->pluck('id')->toArray();
-
-        // Labs query
-        $labsQuery = Lab::where('status', 1)
-            ->where('booking_status', 1)
-            ->when($city, function ($q) use ($city) {
-                $q->whereRaw("FIND_IN_SET(?, city)", [$city]);
-            });
-
-        if (!empty($testIds) && !empty($packageIds)) {
-            $labsQuery->where(function($q) use ($testIds, $packageIds) {
-                $q->whereHas('labTestMappings', function ($tq) use ($testIds) {
-                    $tq->whereIn('test_id', $testIds)->where('is_active', 1)->where('is_public', 1);
-                })->orWhereHas('packageMappings', function ($pq) use ($packageIds) {
-                    $pq->whereIn('package_id', $packageIds)->where('status', 1)->where('is_public', 1);
-                });
-            });
-        } elseif (!empty($testIds)) {
-            $labsQuery->whereHas('labTestMappings', function ($tq) use ($testIds) {
-                $tq->whereIn('test_id', $testIds)->where('is_active', 1)->where('is_public', 1);
-            });
-        } elseif (!empty($packageIds)) {
-            $labsQuery->whereHas('packageMappings', function ($pq) use ($packageIds) {
-                $pq->whereIn('package_id', $packageIds)->where('status', 1)->where('is_public', 1);
-            });
-        }
-
-        $labs = $labsQuery->with([
-            'labTestMappings' => function ($q) use ($testIds) {
-                if (!empty($testIds)) {
-                    $q->whereIn('test_id', $testIds)
-                      ->where('is_active', 1)
-                      ->where('is_public', 1)
-                      ->with('test');
-                } else {
-                    $q->whereRaw('1=0');
-                }
-            },
-            'packageMappings' => function ($q) use ($packageIds) {
-                if (!empty($packageIds)) {
-                    $q->whereIn('package_id', $packageIds)
-                      ->where('status', 1)
-                      ->where('is_public', 1)
-                      ->with('package');
-                } else {
-                    $q->whereRaw('1=0');
-                }
-            },
-            'labTimings'
-        ])->get();
-
-        // If no labs match with city filter, try fallback without strict city filter
-        if ($labs->isEmpty() && $city) {
-            $fallbackQuery = Lab::where('status', 1)
-                ->where('booking_status', 1);
-
-            if (!empty($testIds) && !empty($packageIds)) {
-                $fallbackQuery->where(function($q) use ($testIds, $packageIds) {
-                    $q->whereHas('labTestMappings', function ($tq) use ($testIds) {
-                        $tq->whereIn('test_id', $testIds)->where('is_active', 1)->where('is_public', 1);
-                    })->orWhereHas('packageMappings', function ($pq) use ($packageIds) {
-                        $pq->whereIn('package_id', $packageIds)->where('status', 1)->where('is_public', 1);
-                    });
-                });
-            } elseif (!empty($testIds)) {
-                $fallbackQuery->whereHas('labTestMappings', function ($tq) use ($testIds) {
-                    $tq->whereIn('test_id', $testIds)->where('is_active', 1)->where('is_public', 1);
-                });
-            } elseif (!empty($packageIds)) {
-                $fallbackQuery->whereHas('packageMappings', function ($pq) use ($packageIds) {
-                    $pq->whereIn('package_id', $packageIds)->where('status', 1)->where('is_public', 1);
-                });
+        if ($selectedTests->isNotEmpty()) {
+            $test = $selectedTests->first();
+            if ($test->department_id == 1) {
+                return redirect()->route('tests.index', ['department' => [1], 'q' => $items ?: $test->test_name]);
+            } else {
+                return redirect()->route('tests.index', ['q' => $items ?: $test->test_name]);
             }
-
-            $labs = $fallbackQuery->with([
-                'labTestMappings' => function ($q) use ($testIds) {
-                    if (!empty($testIds)) {
-                        $q->whereIn('test_id', $testIds)
-                          ->where('is_active', 1)
-                          ->where('is_public', 1)
-                          ->with('test');
-                    } else {
-                        $q->whereRaw('1=0');
-                    }
-                },
-                'packageMappings' => function ($q) use ($packageIds) {
-                    if (!empty($packageIds)) {
-                        $q->whereIn('package_id', $packageIds)
-                          ->where('status', 1)
-                          ->where('is_public', 1)
-                          ->with('package');
-                    } else {
-                        $q->whereRaw('1=0');
-                    }
-                },
-                'labTimings'
-            ])->get();
         }
 
-        return view('patient.tests.results', compact(
-            'selectedTests',
-            'selectedPackages',
-            'labs'
-        ));
+        if ($selectedPackages->isNotEmpty()) {
+            $package = $selectedPackages->first();
+            return redirect()->route('packages.index', ['q' => $items ?: $package->package_name]);
+        }
+
+        return redirect()->back()->with('error', 'No tests or packages found matching your search.');
     }
 
 
@@ -668,7 +610,9 @@ class LabTestController extends Controller
                         ? 'Also known as: ' . implode(', ', array_unique($aliases))
                         : ($t->sample_type ? 'Sample: ' . $t->sample_type : null),
                     'parameters' => $paramCount,
-                    'url'        => route('home.search', ['test_ids' => $t->id, 'items' => $t->test_name]),
+                    'url'        => $t->department_id == 1 
+                                    ? route('tests.index', ['department' => [1], 'q' => $t->test_name]) 
+                                    : route('tests.index', ['q' => $t->test_name]),
                 ];
             });
 
@@ -710,7 +654,7 @@ class LabTestController extends Controller
                     'offer_price' => $p->offer_price,
                     'mrp_price'   => $p->mrp_price,
                     'parameters'  => $totalParams,
-                    'url'         => route('home.search', ['packages' => $p->id, 'items' => $p->package_name]),
+                    'url'         => route('packages.index', ['q' => $p->package_name]),
                     'details_url' => route('package.details', $p->id),
                 ];
             });

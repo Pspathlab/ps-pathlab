@@ -24,6 +24,13 @@ class BookingTest extends Model
         'priority',
         'first_printed_by',
         'first_printed_at',
+        'report_file',
+        'report_status',
+        'report_uploaded_by',
+        'report_uploaded_at',
+        'report_approved_by',
+        'report_approved_at',
+        'remark',
     ];
 
     public function booking()

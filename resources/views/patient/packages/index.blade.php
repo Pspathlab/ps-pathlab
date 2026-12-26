@@ -131,13 +131,143 @@
     background-color: #ced4da;
     border-radius: 10px;
 }
+
+/* Mobile view adjustments */
+@media (max-width: 767px) {
+    .desktop-title { display: none !important; }
+    
+    .mobile-banner {
+        background-color: #0076ce;
+        background: linear-gradient(135deg, #0076ce 0%, #00569e 100%);
+        color: white;
+        padding: 30px 20px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+    .mobile-banner h3 {
+        position: relative;
+        z-index: 2;
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 24px;
+    }
+    .mobile-banner p {
+        position: relative;
+        z-index: 2;
+        font-size: 14px;
+        margin-bottom: 0;
+        opacity: 0.9;
+    }
+
+    .mobile-filter-btn {
+        background-color: #0076ce;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 15px;
+    }
+    
+    /* Filter Sidebar Mobile */
+    .filter-wrapper {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 85%;
+        max-width: 320px;
+        height: 100vh;
+        z-index: 1050;
+        background: #fff;
+        transition: 0.3s ease-in-out;
+        overflow-y: auto;
+    }
+    .filter-wrapper.show {
+        left: 0;
+    }
+    .filter-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,0,0,0.5);
+        z-index: 1040;
+        display: none;
+    }
+    .filter-overlay.show {
+        display: block;
+    }
+    .filter-sidebar {
+        position: static !important;
+        box-shadow: none !important;
+        padding-top: 0 !important;
+    }
+    .mobile-filter-header {
+        display: flex !important;
+        padding: 15px 20px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e2e8f0;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .desktop-filter-header {
+        display: none !important;
+    }
+
+    /* Package Pills Mobile Stack */
+    .package-category-tabs {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .package-cat-pill {
+        justify-content: center;
+    }
+    .package-cat-pill.mobile-extra-pill {
+        display: none !important;
+    }
+    .package-category-tabs.expanded .package-cat-pill.mobile-extra-pill {
+        display: inline-flex !important;
+    }
+}
+.mobile-filter-header {
+    display: none;
+}
 </style>
 
 <div class="container py-4">
-    <h2 class="mb-4 text-center fw-bold" style="color: #002d51;">
-        All Health <span class="text-primary fw-bold" style="color: #0076ce !important;">Checkup Packages</span>
-        <span class="heartbeat-line"></span>
-    </h2>
+    <!-- Desktop Title -->
+    <div class="desktop-title text-center">
+        <h2 class="mb-4 fw-bold" style="color: #002d51;">
+            All Health <span class="text-primary fw-bold" style="color: #0076ce !important;">Checkup Packages</span>
+            <span class="heartbeat-line"></span>
+        </h2>
+    </div>
+
+    <!-- Mobile Banner -->
+    <div class="d-md-none mobile-banner">
+        <h3>All Health Checkup Packages</h3>
+        <p>Comprehensive health packages to monitor and maintain your well-being.</p>
+    </div>
+
+    <!-- Mobile Filter Button -->
+    <div class="d-md-none mb-3">
+        <button class="mobile-filter-btn w-100" type="button" onclick="toggleMobileFilters()">
+            <i class="fa fa-filter"></i> Filters
+        </button>
+    </div>
 
     <!-- PILL CATEGORY FILTERS -->
     <div class="package-category-tabs" id="packageCategoryTabs">
@@ -147,38 +277,49 @@
         @foreach($categories as $index => $cat)
             @php
                 $isActive = in_array($cat->id, (array)request('category', []));
-                $isExtra = $index >= 7; // Show first 7 categories + 'All Packages' = 8 pills total
+                $isExtra = $index >= 7; // Desktop logic
+                $isMobileExtra = $index >= 3; // Mobile logic
             @endphp
             <a href="{{ route('packages.index', ['category' => [$cat->id]]) }}" 
-               class="package-cat-pill {{ $isActive ? 'active' : '' }} {{ $isExtra ? 'extra-category-pill' : '' }}"
+               class="package-cat-pill {{ $isActive ? 'active' : '' }} {{ $isExtra ? 'extra-category-pill' : '' }} {{ $isMobileExtra ? 'mobile-extra-pill' : '' }}"
                style="{{ $isExtra ? 'display: none;' : '' }}"
                data-is-active="{{ $isActive ? '1' : '0' }}">
                 <i class="fa-solid fa-square-plus"></i> {{ $cat->category_name }}
             </a>
         @endforeach
 
-        @if($categories->count() > 7)
+        @if($categories->count() > 3)
             <button type="button" 
-                    class="package-cat-pill btn-toggle-cat-pills" 
+                    class="package-cat-pill btn-toggle-cat-pills {{ $categories->count() <= 7 ? 'd-md-none' : '' }}" 
                     id="toggleMoreCategories" 
                     onclick="togglePackageCategories()"
                     aria-expanded="false">
                 <i class="fa-solid fa-chevron-down" id="toggleCatIcon"></i>
-                <span id="toggleCatText">+{{ $categories->count() - 7 }} More Packages</span>
+                <span id="toggleCatText">
+                    <span class="d-none d-md-inline">+{{ max(0, $categories->count() - 7) }} More Packages</span>
+                    <span class="d-inline d-md-none">+{{ max(0, $categories->count() - 3) }} More Packages</span>
+                </span>
             </button>
         @endif
     </div>
 
     <div class="row g-4">
+        <!-- Filter Overlay for mobile -->
+        <div class="filter-overlay" onclick="toggleMobileFilters()"></div>
+
         <!-- LEFT SIDEBAR: FILTERS -->
-        <div class="col-lg-3 col-md-4">
+        <div class="col-lg-3 col-md-4 filter-wrapper">
+            <div class="mobile-filter-header">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-filter me-2 text-primary"></i>Filters</h5>
+                <button type="button" class="btn-close" onclick="toggleMobileFilters()"></button>
+            </div>
             <div class="card shadow-sm border-0 filter-sidebar" style="position: sticky; top: 100px;">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3 desktop-filter-header">
                         <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-filter me-2 text-primary"></i>Filters</h5>
                         <a href="{{ route('packages.index') }}" class="text-muted small text-decoration-none">Clear all</a>
                     </div>
-                    <hr class="my-2">
+                    <hr class="my-2 desktop-filter-header">
 
                     <form id="filterForm" method="GET" action="{{ route('packages.index') }}">
                         
@@ -284,9 +425,10 @@
                                     @endif
 
                                     <div class="card-body pb-0">
-                                        <p class="main_color mb-3 fw-bold small text-muted">
-                                            <i class="fa-solid fa-flask text-primary me-1"></i> Includes : {{ max($package->total_parameter, 1) }} Parameters
-                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center mb-3 fw-bold small text-muted">
+                                            <span><i class="fa-solid fa-flask text-primary me-1"></i> {{ max($package->total_parameter, 1) }} Parameters</span>
+                                            <span><i class="fa-regular fa-clock text-primary me-1"></i> {{ format_reporting_time($package->reporting_time, '24 Hrs') }}</span>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -312,9 +454,9 @@
                                                     class="btn btn-primary flex-grow-1 fw-semibold card-action-btn" 
                                                     data-selection-id="{{ $package->id }}" 
                                                     data-selection-type="package" 
-                                                    data-btn-style="primary"
+                                                    data-btn-style="primary" 
                                                     data-default-text="<i class='fa-solid fa-cart-shopping me-1'></i> Add to Cart" 
-                                                    onclick="toggleItemSelection({{ $package->id }}, '{{ addslashes($package->package_name) }}', 'package')">
+                                                    onclick="toggleItemSelection({{ $package->id }}, '{{ addslashes($package->package_name) }}', 'package', {{ $package->offer_price ?? $package->price ?? 0 }})">
                                                 <i class="fa-solid fa-cart-shopping me-1"></i> Add to Cart
                                             </button>
                                         </div>
@@ -367,12 +509,42 @@
 </div>
 
 <script>
+function toggleMobileFilters() {
+    document.querySelector('.filter-wrapper').classList.toggle('show');
+    document.querySelector('.filter-overlay').classList.toggle('show');
+}
+
 function togglePackageCategories() {
+    const isMobile = window.innerWidth <= 767;
+    const container = document.getElementById('packageCategoryTabs');
     const extraPills = document.querySelectorAll('.extra-category-pill');
     const toggleBtn = document.getElementById('toggleMoreCategories');
     const toggleText = document.getElementById('toggleCatText');
     const toggleIcon = document.getElementById('toggleCatIcon');
     const totalExtra = {{ max(0, $categories->count() - 7) }};
+    const totalMobileExtra = {{ max(0, $categories->count() - 3) }};
+
+    if (isMobile) {
+        container.classList.toggle('expanded');
+        let isExpanded = container.classList.contains('expanded');
+        
+        if (isExpanded) {
+            if (toggleText) toggleText.innerHTML = 'View Less';
+            if (toggleIcon) {
+                toggleIcon.classList.remove('fa-chevron-down');
+                toggleIcon.classList.add('fa-chevron-up');
+            }
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        } else {
+            if (toggleText) toggleText.innerHTML = '<span class="d-none d-md-inline">+' + totalExtra + ' More Packages</span><span class="d-inline d-md-none">+' + totalMobileExtra + ' More Packages</span>';
+            if (toggleIcon) {
+                toggleIcon.classList.remove('fa-chevron-up');
+                toggleIcon.classList.add('fa-chevron-down');
+            }
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+        return;
+    }
 
     if (!extraPills.length) return;
 
@@ -382,7 +554,7 @@ function togglePackageCategories() {
         extraPills.forEach(pill => {
             pill.style.display = 'inline-flex';
         });
-        if (toggleText) toggleText.innerText = 'View Less';
+        if (toggleText) toggleText.innerHTML = 'View Less';
         if (toggleIcon) {
             toggleIcon.classList.remove('fa-chevron-down');
             toggleIcon.classList.add('fa-chevron-up');
@@ -392,7 +564,7 @@ function togglePackageCategories() {
         extraPills.forEach(pill => {
             pill.style.display = 'none';
         });
-        if (toggleText) toggleText.innerText = `+${totalExtra} More Packages`;
+        if (toggleText) toggleText.innerHTML = '<span class="d-none d-md-inline">+' + totalExtra + ' More Packages</span><span class="d-inline d-md-none">+' + totalMobileExtra + ' More Packages</span>';
         if (toggleIcon) {
             toggleIcon.classList.remove('fa-chevron-up');
             toggleIcon.classList.add('fa-chevron-down');
@@ -403,8 +575,12 @@ function togglePackageCategories() {
 
 document.addEventListener("DOMContentLoaded", function () {
     // If an active category pill is in the hidden extra group, expand automatically
-    const activeExtra = document.querySelector('.extra-category-pill[data-is-active="1"]');
-    if (activeExtra) {
+    const activeExtraDesktop = document.querySelector('.extra-category-pill[data-is-active="1"]');
+    const activeExtraMobile = document.querySelector('.mobile-extra-pill[data-is-active="1"]');
+    
+    if (window.innerWidth <= 767 && activeExtraMobile) {
+        togglePackageCategories();
+    } else if (window.innerWidth > 767 && activeExtraDesktop) {
         togglePackageCategories();
     }
 
@@ -423,6 +599,13 @@ document.addEventListener("DOMContentLoaded", function () {
             new bootstrap.Modal(document.getElementById("sliderFormModal")).show();
         });
     });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const q = urlParams.get('q');
+    if (q) {
+        const input = document.querySelector('input[name="q"]');
+        if (input) input.value = q;
+    }
 });
 function filterPackageCategoriesList() {
     let input = document.getElementById("pkgCatSearchInput").value.toLowerCase();

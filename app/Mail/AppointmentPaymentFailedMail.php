@@ -20,9 +20,14 @@ class AppointmentPaymentFailedMail extends Mailable
 
     public function build()
     {
-        $this->appointment->loadMissing(['patient']);
+        $this->appointment->loadMissing([
+            'patient',
+            'items.labTestMapping.test',
+            'items.directTest',
+            'items.package'
+        ]);
 
-        return $this->subject('Your appointment has been cancelled due to payment failure')
+        return $this->subject('⚠️ Payment Failed - Action Required')
             ->view('emails.appointment.payment-failed', [
                 'appointment' => $this->appointment,
             ]);

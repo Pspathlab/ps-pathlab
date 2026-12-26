@@ -13,11 +13,6 @@ class PermissionPolicy
     /**
      * Determine whether the user can view any models.
      */
-    public static function canAccess(): bool
-    {
-        return auth()->user()?->can('view_any_permission') ?? false;
-    }
-
     public function viewAny(User $user): bool
     {
         return $user->can('view_any_permission');

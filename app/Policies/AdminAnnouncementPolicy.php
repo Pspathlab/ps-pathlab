@@ -2,27 +2,28 @@
 
 namespace App\Policies;
 
-use App\Models\AdminAnnouncement;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Models\AdminAnnouncement;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class AdminAnnouncementPolicy
 {
+    use HandlesAuthorization;
+
     /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
     {
-        return $user->can('view_any_Admin_Announcement');
+        return $user->can('view_any_admin::announcement');
     }
-
 
     /**
      * Determine whether the user can view the model.
      */
     public function view(User $user, AdminAnnouncement $adminAnnouncement): bool
     {
-        return $user->can('view_Admin_Announcement');
+        return $user->can('view_admin::announcement');
     }
 
     /**
@@ -30,7 +31,7 @@ class AdminAnnouncementPolicy
      */
     public function create(User $user): bool
     {
-        return $user->can('create_Admin_Announcement');
+        return $user->can('create_admin::announcement');
     }
 
     /**
@@ -38,7 +39,7 @@ class AdminAnnouncementPolicy
      */
     public function update(User $user, AdminAnnouncement $adminAnnouncement): bool
     {
-        return $user->can('update_Admin_Announcement');
+        return $user->can('update_admin::announcement');
     }
 
     /**
@@ -46,27 +47,62 @@ class AdminAnnouncementPolicy
      */
     public function delete(User $user, AdminAnnouncement $adminAnnouncement): bool
     {
-        return $user->can('delete_Admin_Announcement');
+        return $user->can('delete_admin::announcement');
     }
 
+    /**
+     * Determine whether the user can bulk delete.
+     */
     public function deleteAny(User $user): bool
     {
-        return $user->can('delete_any_Admin_Announcement');
+        return $user->can('delete_any_admin::announcement');
     }
 
     /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, AdminAnnouncement $adminAnnouncement): bool
-    {
-        return $user->can('restore_Admin_Announcement');
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
+     * Determine whether the user can permanently delete.
      */
     public function forceDelete(User $user, AdminAnnouncement $adminAnnouncement): bool
     {
-        return $user->can('force_Delete_Admin_Announcement');
+        return $user->can('force_delete_admin::announcement');
+    }
+
+    /**
+     * Determine whether the user can permanently bulk delete.
+     */
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('force_delete_any_admin::announcement');
+    }
+
+    /**
+     * Determine whether the user can restore.
+     */
+    public function restore(User $user, AdminAnnouncement $adminAnnouncement): bool
+    {
+        return $user->can('restore_admin::announcement');
+    }
+
+    /**
+     * Determine whether the user can bulk restore.
+     */
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('restore_any_admin::announcement');
+    }
+
+    /**
+     * Determine whether the user can replicate.
+     */
+    public function replicate(User $user, AdminAnnouncement $adminAnnouncement): bool
+    {
+        return $user->can('replicate_admin::announcement');
+    }
+
+    /**
+     * Determine whether the user can reorder.
+     */
+    public function reorder(User $user): bool
+    {
+        return $user->can('reorder_admin::announcement');
     }
 }

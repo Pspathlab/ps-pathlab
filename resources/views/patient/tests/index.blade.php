@@ -154,80 +154,263 @@ document.addEventListener("DOMContentLoaded", function () {
 .filter-header[aria-expanded="true"] .filter-chevron {
     transform: rotate(0deg);
 }
+
+/* Mobile view adjustments */
+@media (max-width: 767px) {
+    .desktop-title { display: none !important; }
+    
+    .mobile-banner {
+        background-color: #0076ce;
+        background: linear-gradient(135deg, #0076ce 0%, #00569e 100%);
+        color: white;
+        padding: 30px 20px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+    .mobile-banner::after {
+        content: '';
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 50%;
+        background: rgba(0,0,0,0.15);
+    }
+    .mobile-banner h3 {
+        position: relative;
+        z-index: 2;
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 24px;
+    }
+    .mobile-banner p {
+        position: relative;
+        z-index: 2;
+        font-size: 14px;
+        margin-bottom: 0;
+        opacity: 0.9;
+    }
+
+    .search-type-box {
+        background: transparent !important;
+        padding: 0 !important;
+        gap: 15px !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .search-tab {
+        border-radius: 50px !important;
+        padding: 10px 15px !important;
+        font-size: 15px !important;
+        font-weight: 500 !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #fff !important;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    .search-tab .tab-icon {
+        display: none !important;
+    }
+    .search-tab.active {
+        background: #0076ce !important;
+        color: #fff !important;
+        border-color: #0076ce !important;
+    }
+
+    .mobile-filter-btn {
+        background-color: #0076ce;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 15px;
+    }
+    
+    .mobile-search-wrapper {
+        background: white;
+        border-radius: 12px;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        border: 1px solid #eee;
+    }
+    .mobile-search-wrapper input {
+        border: none !important;
+        box-shadow: none !important;
+        flex: 1;
+        padding-left: 10px;
+        font-size: 15px;
+        background: transparent !important;
+    }
+    .mobile-search-wrapper .search-btn {
+        background-color: #0076ce;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 18px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    /* Filter Sidebar Mobile */
+    .filter-wrapper {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 85%;
+        max-width: 320px;
+        height: 100vh;
+        z-index: 1050;
+        background: #fff;
+        transition: 0.3s ease-in-out;
+        overflow-y: auto;
+    }
+    .filter-wrapper.show {
+        left: 0;
+    }
+    .filter-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,0,0,0.5);
+        z-index: 1040;
+        display: none;
+    }
+    .filter-overlay.show {
+        display: block;
+    }
+    .filter-sidebar {
+        position: static !important;
+        box-shadow: none !important;
+        padding-top: 0 !important;
+    }
+    .mobile-filter-header {
+        display: flex !important;
+        padding: 15px 20px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #e2e8f0;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .desktop-filter-header {
+        display: none !important;
+    }
+    
+    #continueBtn {
+        display: none !important;
+    }
+    .pkg-card .card-header a {
+        color: #0076ce !important;
+    }
+}
+
+.mobile-filter-header {
+    display: none;
+}
 </style>
 
 <div class="container py-2">
-    <div class="d-flex justify-content-between align-items-center">
+    <!-- Desktop Title -->
+    <div class="d-flex justify-content-between align-items-center desktop-title">
         <h2 class="my-3">All Lab 
             <span class="text-primary fw-bold"> Tests</span>
-            
         </h2>
     </div>
-        <div class="row mb-4">
-            <div class="col-md-6 mx-auto">
-                <div class="container my-4">
 
-                    <div class="search-type-box d-flex justify-content-between">
-                        <div class="search-tab active" data-type="test">
-                            <i class="fa fa-flask tab-icon"></i>
-                            
-                            <span>Search by Test</span>
-                        </div>
+    <!-- Mobile Banner -->
+    <div class="d-md-none mobile-banner">
+        <h3>Lab Tests</h3>
+        <p>Search and book diagnostic tests from trusted labs near you. Accurate results, professional care.</p>
+    </div>
 
-                        <div class="search-tab" data-type="lab">
-                             <i class="fa fa-hospital tab-icon"></i>
-                            <span>Search by Lab</span>
-                        </div>
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto">
+            <div class="container my-md-4 my-2 px-0 px-md-3">
+
+                <!-- Search Tabs -->
+                <div class="search-type-box d-flex justify-content-md-center justify-content-between mb-3">
+                    <div class="search-tab active flex-fill mx-1" data-type="test">
+                        <i class="fa fa-flask tab-icon"></i>
+                        <span>Search by Test</span>
                     </div>
 
-                    <!-- Test Search Input -->
-                    <div id="testSearchBox" class="mt-3">
+                    <div class="search-tab flex-fill mx-1" data-type="lab">
+                        <i class="fa fa-hospital tab-icon"></i>
+                        <span>Search by Lab</span>
+                    </div>
+                </div>
+
+                <!-- Filters Button (Mobile) -->
+                <div class="d-md-none">
+                    <button class="mobile-filter-btn" type="button" onclick="toggleMobileFilters()">
+                        <i class="fa fa-bars"></i> Filters
+                    </button>
+                </div>
+
+                <!-- Test Search Input -->
+                <div id="testSearchBox" class="mt-2 mt-md-0">
+                    <div class="mobile-search-wrapper bg-white shadow-sm rounded-3 p-1 p-md-0 border-md-0 border">
                         <input type="text" id="testSearchInput"
-                               class="form-control form-control-lg shadow-sm"
-                               placeholder="Search Tests">
-
-                        <div id="searchResultsBox" 
-                             class="list-group shadow-sm mt-1 d-none"
-                             style="max-height: 250px; overflow-y: auto;">
-                        </div>
-
-                        <div id="selectedItems" class="mt-3"></div>
-
-                        <button id="continueBtn" class="btn btn-primary w-100 mt-3">Continue</button>
+                               class="form-control form-control-lg border-0 shadow-none"
+                               placeholder="Search by tests">
+                        <button type="button" class="search-btn d-md-none ms-1">Search</button>
                     </div>
 
+                    <div id="searchResultsBox" 
+                         class="list-group shadow-sm mt-1 d-none"
+                         style="max-height: 250px; overflow-y: auto;">
+                    </div>
 
-                    <!-- Lab Search Input -->
-                    <!-- <div id="labSearchBox" class="mt-3 d-none">
-                        <input type="text" 
-                               class="form-control form-control-lg shadow-sm"
-                               placeholder="Search Labs">
-                        <button class="btn btn-primary w-100 mt-3">Continue</button>
-                    </div> -->
+                    <div id="selectedItems" class="mt-3"></div>
 
-                    <div id="labSearchBox" class="mt-3 d-none">
+                    <button id="continueBtn" class="btn btn-primary w-100 mt-3 d-none d-md-block">Continue</button>
+                </div>
+
+                <!-- Lab Search Input -->
+                <div id="labSearchBox" class="mt-2 mt-md-0 d-none">
+                    <div class="mobile-search-wrapper bg-white shadow-sm rounded-3 p-1 p-md-0 border-md-0 border">
                         <input type="text" id="labSearchInput"
-                               class="form-control form-control-lg shadow-sm"
+                               class="form-control form-control-lg border-0 shadow-none"
                                placeholder="Search Labs">
+                        <button type="button" class="search-btn d-md-none ms-1">Search</button>
+                    </div>
 
-                        <div id="labResultsBox"
-                             class="list-group shadow-sm mt-1 d-none"
-                             style="max-height: 250px; overflow-y: auto;">
-                        </div>
+                    <div id="labResultsBox"
+                         class="list-group shadow-sm mt-1 d-none"
+                         style="max-height: 250px; overflow-y: auto;">
                     </div>
                 </div>
             </div>
         </div>
+    </div>
      
     <div class="row">
+        <!-- Filter Overlay for mobile -->
+        <div class="filter-overlay" onclick="toggleMobileFilters()"></div>
+
         <!-- Sidebar Column -->
-        <div class="col-lg-3 col-md-4 mb-4">
+        <div class="col-lg-3 col-md-4 mb-4 filter-wrapper">
+            <div class="mobile-filter-header">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-filter me-2 text-primary"></i>Filters</h5>
+                <button type="button" class="btn-close" onclick="toggleMobileFilters()"></button>
+            </div>
             <div class="card shadow-sm border-0 filter-sidebar" style="position: sticky; top: 100px;">
                 <div class="card-body">
                     <form id="filterForm" action="{{ route('tests.index') }}" method="GET">
                         <input type="hidden" name="city" id="cityInput" value="{{ request('city') }}">
 
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-3 desktop-filter-header">
                             <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-filter me-2 text-primary"></i>Filters</h5>
                             <a href="{{ route('tests.index') }}" class="text-muted small text-decoration-none">Clear all</a>
                         </div>
@@ -273,18 +456,26 @@ document.addEventListener("DOMContentLoaded", function () {
 
                                 <div class="filter-options" id="healthConcernList" style="max-height: 180px; overflow-y: auto;">
                                     @php
-                                        $pathologyConcerns = (isset($healthConcerns) && $healthConcerns->count() > 0)
-                                            ? $healthConcerns->filter(function($c) {
+                                        $isRadiology = in_array(1, (array)request('department', []));
+                                        
+                                        $filteredConcerns = (isset($healthConcerns) && $healthConcerns->count() > 0)
+                                            ? $healthConcerns->filter(function($c) use ($isRadiology) {
+                                                if ($isRadiology) {
+                                                    return strcasecmp($c->category, 'Radiology') === 0;
+                                                }
                                                 return empty($c->category) || strcasecmp($c->category, 'Pathology') === 0;
                                             })
                                             : collect();
                                     @endphp
-                                    @if($pathologyConcerns->isNotEmpty())
-                                        @foreach($pathologyConcerns as $concern)
+                                    @if($filteredConcerns->isNotEmpty())
+                                        @foreach($filteredConcerns as $concern)
                                         <div class="form-check mb-1 health-concern-item" data-name="{{ strtolower($concern->name) }}" data-category="{{ strtolower($concern->category ?? '') }}">
                                             <input class="form-check-input" type="checkbox" name="health_concern[]" value="{{ $concern->id }}" id="concern-{{ $concern->id }}" {{ in_array($concern->id, (array)request('health_concern', [])) ? 'checked' : '' }} onchange="document.getElementById('filterForm').submit()">
                                             <label class="form-check-label text-muted small" for="concern-{{ $concern->id }}">
                                                 {{ $concern->name }}
+                                                @if(!empty($concern->category))
+                                                    <span class="badge bg-light text-secondary border ms-1" style="font-size: 0.65rem;">{{ $concern->category }}</span>
+                                                @endif
                                             </label>
                                         </div>
                                         @endforeach
@@ -324,9 +515,10 @@ document.addEventListener("DOMContentLoaded", function () {
                             <div class="collapse show mt-2" id="reportTimeCollapse">
                                 <div class="filter-options" style="max-height: 180px; overflow-y: auto;">
                                     @foreach($reportTimes as $time)
+                                    @php $formattedTime = format_reporting_time($time); @endphp
                                     <div class="form-check mb-1">
-                                        <input class="form-check-input" type="checkbox" name="report_time[]" value="{{ $time }}" id="time-{{ Str::slug($time) }}" {{ in_array($time, (array)request('report_time', [])) ? 'checked' : '' }} onchange="document.getElementById('filterForm').submit()">
-                                        <label class="form-check-label text-muted small" for="time-{{ Str::slug($time) }}">{{ $time }}</label>
+                                        <input class="form-check-input" type="checkbox" name="report_time[]" value="{{ $formattedTime }}" id="time-{{ Str::slug($formattedTime) }}" {{ in_array($formattedTime, (array)request('report_time', [])) || in_array($time, (array)request('report_time', [])) ? 'checked' : '' }} onchange="document.getElementById('filterForm').submit()">
+                                        <label class="form-check-label text-muted small" for="time-{{ Str::slug($formattedTime) }}">{{ $formattedTime }}</label>
                                     </div>
                                     @endforeach
                                 </div>
@@ -425,7 +617,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                         </div>
                                         <div>
                                             <span class="d-block text-muted" style="font-size: 11px;">Report in</span>
-                                            <strong class="text-dark">{{ $lowestPriceMapping && $lowestPriceMapping->reporting_time ? strtoupper($lowestPriceMapping->reporting_time) : 'SAME DAY' }}</strong>
+                                            <strong class="text-dark">{{ $lowestPriceMapping && $lowestPriceMapping->reporting_time ? format_reporting_time($lowestPriceMapping->reporting_time, '24 Hrs') : '24 Hrs' }}</strong>
                                         </div>
                                     </div>
                                 </div>
@@ -458,7 +650,7 @@ document.addEventListener("DOMContentLoaded", function () {
                                             data-selection-id="{{ $test->id }}" 
                                             data-selection-type="test" 
                                             data-default-text="+ Book Now" 
-                                            onclick="toggleItemSelection({{ $test->id }}, '{{ addslashes($test->test_name) }}', 'test')">
+                                            onclick="toggleItemSelection({{ $test->id }}, '{{ addslashes($test->test_name) }}', 'test', {{ $minPrice ?? 0 }})">
                                         + Book Now
                                     </button>
                                 </div>
@@ -569,7 +761,17 @@ document.getElementById("testSearchInput").addEventListener("keyup", function ()
         return;
     }
 
-    fetch(`/search-tests?keyword=${keyword}&city=${city}`)
+    let requestDepartment = {!! json_encode(request('department')) !!};
+    let departmentQs = '';
+    if (requestDepartment) {
+        if (Array.isArray(requestDepartment)) {
+            departmentQs = '&department=' + requestDepartment.join(',');
+        } else {
+            departmentQs = '&department=' + requestDepartment;
+        }
+    }
+
+    fetch(`/search-tests?keyword=${keyword}&city=${city}${departmentQs}`)
         .then(res => res.json())
         .then(data => {
             let box = document.getElementById("searchResultsBox");
@@ -738,11 +940,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const input = document.getElementById("testSearchInput");
         if (input) {
             input.value = q;
-            // Dispatch a keyup event to trigger search suggestions
-            input.dispatchEvent(new KeyboardEvent('keyup', { key: 'a' }));
+            // Removed automatic select and dropdown trigger
         }
     }
 });
 
+function toggleMobileFilters() {
+    document.querySelector('.filter-wrapper').classList.toggle('show');
+    document.querySelector('.filter-overlay').classList.toggle('show');
+}
 </script>
 @endsection

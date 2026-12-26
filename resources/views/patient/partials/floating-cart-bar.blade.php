@@ -1,4 +1,28 @@
 <!-- FLOATING SELECTION BAR -->
+@php
+    $cart = session()->get('cart', []);
+    $hasLab = false;
+    $existingLabName = '';
+    $sessionCartTotal = 0;
+    $sessionCartItemsForDrawer = [];
+    foreach ($cart as $key => $item) {
+        if (!empty($item['lab_id'])) {
+            $hasLab = true;
+            $existingLabName = $item['lab_name'] ?? '';
+        }
+        if (isset($item['price']) && is_numeric($item['price'])) {
+            $sessionCartTotal += (float) $item['price'];
+        }
+        $sessionCartItemsForDrawer[] = [
+            'id' => $item['test_id'] ?? $item['package_id'] ?? $key,
+            'name' => $item['name'] ?? 'Unknown',
+            'price' => $item['price'] ?? 0,
+            'type' => $item['type'] ?? 'test',
+            'is_session' => true,
+            'key' => $key
+        ];
+    }
+@endphp
 <style>
 .floating-selection-wrapper {
     position: fixed;
@@ -11,14 +35,13 @@
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
     border-top-left-radius: 16px;
     border-top-right-radius: 16px;
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
-    transform: translateY(100%);
+    transition: opacity 0.3s ease;
+    display: none;
     opacity: 0;
-    pointer-events: none;
 }
 
 .floating-selection-wrapper.show {
-    transform: translateY(0);
+    display: block;
     opacity: 1;
     pointer-events: auto;
 }
@@ -33,6 +56,11 @@
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     max-width: 1140px;
     margin: 0 auto;
+    gap: 10px;
+}
+
+.selection-right {
+    flex-shrink: 0;
 }
 
 .selection-left {
@@ -41,6 +69,8 @@
     gap: 12px;
     cursor: pointer;
     user-select: none;
+    flex: 1;
+    min-width: 0;
 }
 
 .selection-icon-box {
@@ -62,6 +92,23 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: nowrap;
+    flex: 1;
+    min-width: 0;
+}
+
+#floatingBarLabel {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+@media (max-width: 576px) {
+    .selection-icon-box {
+        display: none !important;
+    }
 }
 
 .selection-count {
@@ -220,6 +267,14 @@
     color: #ffffff !important;
 }
 
+@media (max-width: 991.98px) {
+    .floating-selection-wrapper {
+        bottom: 58px;
+    }
+    .selection-drawer {
+        bottom: 133px;
+    }
+}
 @media (max-width: 576px) {
     .floating-selection-wrapper {
         padding: 8px 10px 10px;
@@ -259,10 +314,14 @@
     <div class="selection-drawer-body" id="selectionDrawerList">
         <!-- Selected item rows rendered dynamically -->
     </div>
+    <div class="selection-drawer-footer border-top p-3 d-flex justify-content-between align-items-center bg-light" id="drawerFooterPrice" style="display: none;">
+        <span class="fw-semibold text-muted">Total Price:</span>
+        <span class="fw-bold fs-5 text-primary" id="drawerTotalPrice">₹0</span>
+    </div>
 </div>
 
 <!-- Floating Selection Bottom Bar -->
-<div id="floatingSelectionBar" class="floating-selection-wrapper">
+<div id="floatingSelectionBar" class="floating-selection-wrapper {{ count($cart ?? []) > 0 ? 'show' : '' }}">
     <div class="floating-selection-card">
         <div class="selection-left" onclick="toggleSelectionDrawer()">
             <div class="selection-icon-box">
@@ -277,9 +336,16 @@
             </div>
         </div>
 
-        <button type="button" class="choose-lab-btn" id="floatingChooseLabBtn" onclick="handleFloatingBarAction(this)">
-            <span id="floatingChooseLabText">Choose Lab</span> <i class="fa fa-arrow-right" id="floatingChooseLabIcon"></i>
-        </button>
+        <div class="selection-right d-flex align-items-center gap-3">
+            <div class="selection-price-box text-end" id="floatingBarPriceWrapper" style="display: none;">
+                <div class="text-muted" style="font-size: 11px; font-weight: 500; line-height: 1;" id="floatingBarPriceLabel">Total Price</div>
+                <div class="fw-bold text-primary" style="font-size: 18px; line-height: 1.2;" id="floatingBarPrice">₹0</div>
+            </div>
+
+            <button type="button" class="choose-lab-btn" id="floatingChooseLabBtn" onclick="handleFloatingBarAction(this)">
+                <span id="floatingChooseLabText">Continue Booking</span> <i class="fa fa-arrow-right ms-1" id="floatingChooseLabIcon"></i>
+            </button>
+        </div>
     </div>
 </div>
 
@@ -304,7 +370,7 @@ function saveSelectedItems(items) {
     }
 }
 
-function toggleItemSelection(id, name, type = 'test') {
+function toggleItemSelection(id, name, type = 'test', price = 0) {
     const isPatientLoggedIn = {!! auth('patient')->check() ? 'true' : 'false' !!};
     const idStr = id.toString();
     let items = getSelectedItems();
@@ -314,15 +380,20 @@ function toggleItemSelection(id, name, type = 'test') {
         // Remove item
         items.splice(existingIndex, 1);
     } else {
-        // Add item
-        items.push({ id: idStr, name: name, type: type });
+        // Add item with price
+        items.push({ 
+            id: idStr, 
+            name: name, 
+            type: type,
+            price: parseFloat(price) || 0 
+        });
     }
 
     saveSelectedItems(items);
 
     // If guest clicks add to cart / book now, store pending item & return url pointing to current page, then redirect to login
     if (!isPatientLoggedIn) {
-        localStorage.setItem('pending_cart_item', JSON.stringify({ id: idStr, name: name, type: type }));
+        localStorage.setItem('pending_cart_item', JSON.stringify({ id: idStr, name: name, type: type, price: parseFloat(price) || 0 }));
         localStorage.setItem('intended_url', window.location.href);
         syncSelectionUI();
         window.location.href = "{{ route('patient.login') }}";
@@ -384,77 +455,173 @@ function syncSelectionUI() {
     const iconEl = document.getElementById('floatingBarIcon');
     const drawerCountEl = document.getElementById('drawerItemsCount');
     const drawerListEl = document.getElementById('selectionDrawerList');
+    const priceWrapper = document.getElementById('floatingBarPriceWrapper');
+    const priceEl = document.getElementById('floatingBarPrice');
+    const priceLabel = document.getElementById('floatingBarPriceLabel');
+    const drawerFooterPrice = document.getElementById('drawerFooterPrice');
+    const drawerTotalPriceEl = document.getElementById('drawerTotalPrice');
 
-    const totalCount = items.length;
-    const testCount = items.filter(i => i.type === 'test').length;
-    const packageCount = items.filter(i => i.type === 'package').length;
+    const safeItems = Array.isArray(items) ? items : [];
+    const totalCount = safeItems.length;
+    const testCount = safeItems.filter(i => i.type === 'test').length;
+    const packageCount = safeItems.filter(i => i.type === 'package').length;
 
-    // If patient is NOT logged in, strictly hide floating bottom bar and close drawer
-    if (!isPatientLoggedIn) {
-        if (bar) bar.classList.remove('show');
-        closeSelectionDrawer();
-
-        // Keep card buttons in default state for guest
-        document.querySelectorAll('[data-selection-id]').forEach(btn => {
-            btn.classList.remove('is-selected', 'btn-danger');
-            if (btn.dataset.btnStyle === 'primary') {
-                btn.classList.add('btn-primary');
-            } else if (btn.dataset.btnStyle !== 'none' && !btn.classList.contains('add-to-cart-btn')) {
-                btn.classList.add('btn-outline-primary');
-            }
-            btn.innerHTML = btn.dataset.defaultText || '+ Book Now';
-        });
-
-        const selectedChipsBox = document.getElementById('selectedItems');
-        if (selectedChipsBox && window.location.pathname.includes('lab-tests')) {
-            selectedChipsBox.innerHTML = '';
+    // Calculate sum of item prices
+    let calculatedTotal = 0;
+    safeItems.forEach(i => {
+        if (i.price && !isNaN(i.price)) {
+            calculatedTotal += parseFloat(i.price);
         }
-        return;
-    }
+    });
 
-    // When logged in: update bottom bar visibility and labels
-    if (totalCount > 0) {
+    // When logged in or guest: update bottom bar visibility and labels
+    const sessionCartCount = {{ count($cart ?? []) }};
+    const sessionCartTotal = {{ $sessionCartTotal }};
+    
+    const combinedTotalCount = totalCount + sessionCartCount;
+    const combinedTotalPrice = calculatedTotal + sessionCartTotal;
+    
+    if (combinedTotalCount > 0 && isPatientLoggedIn) {
         if (bar) bar.classList.add('show');
-        if (countEl) countEl.innerText = totalCount;
-        if (drawerCountEl) drawerCountEl.innerText = totalCount;
+        if (countEl) countEl.innerText = combinedTotalCount;
+        if (drawerCountEl) drawerCountEl.innerText = combinedTotalCount;
 
         if (labelEl) {
-            if (packageCount === 0) {
-                labelEl.innerText = testCount === 1 ? 'Test Added' : 'Tests Added';
+            if (combinedTotalCount > 0 && sessionCartCount > 0) {
+                labelEl.innerHTML = '<span class="d-none d-sm-inline">Items in Cart</span><span class="d-inline d-sm-none">Items</span>';
+                if (iconEl) iconEl.className = 'fa fa-cart-shopping';
+            } else if (packageCount === 0) {
+                labelEl.innerHTML = testCount === 1 
+                    ? '<span class="d-none d-sm-inline">Test Added</span><span class="d-inline d-sm-none">Test</span>' 
+                    : '<span class="d-none d-sm-inline">Tests Added</span><span class="d-inline d-sm-none">Tests</span>';
                 if (iconEl) iconEl.className = 'fa fa-flask';
             } else if (testCount === 0) {
-                labelEl.innerText = packageCount === 1 ? 'Package Added' : 'Packages Added';
+                labelEl.innerHTML = packageCount === 1 
+                    ? '<span class="d-none d-sm-inline">Package Added</span><span class="d-inline d-sm-none">Pkg</span>' 
+                    : '<span class="d-none d-sm-inline">Packages Added</span><span class="d-inline d-sm-none">Pkgs</span>';
                 if (iconEl) iconEl.className = 'fa fa-box-open';
             } else {
-                labelEl.innerText = 'Items Added';
+                labelEl.innerHTML = '<span class="d-none d-sm-inline">Items Added</span><span class="d-inline d-sm-none">Items</span>';
                 if (iconEl) iconEl.className = 'fa fa-notes-medical';
+            }
+            
+            // Re-evaluate button state based on new/unprocessed items vs existing cart
+            const hasExistingLabInCart = {{ $hasLab ? 'true' : 'false' }};
+            const existingLabName = @json($existingLabName ?? '');
+            const tempLabId = localStorage.getItem('temp_selected_lab_id');
+            const tempLabName = localStorage.getItem('temp_selected_lab_name');
+            
+            const textEl = document.getElementById('floatingChooseLabText');
+            const btn = document.getElementById('floatingChooseLabBtn');
+            const actionIconEl = document.getElementById('floatingChooseLabIcon');
+            
+            // If we have an existing lab, keep the button as Continue Booking even for new items
+            if ((hasExistingLabInCart || tempLabId) && !window.selectedLabForBooking) {
+                const labNameToShow = hasExistingLabInCart ? existingLabName : tempLabName;
+                
+                if (textEl && btn) {
+                    textEl.innerHTML = 'Continue Booking';
+                    btn.classList.add('is-continue-booking');
+                    if (actionIconEl) actionIconEl.className = 'fa fa-arrow-right ms-1';
+                }
+                
+                // Show lab name in label
+                if (!labelEl.innerHTML.includes('Selected:')) {
+                    labelEl.innerHTML = labelEl.innerHTML + ' <span class="badge bg-white text-primary ms-2 border text-truncate" style="font-size:11px; max-width: 100px; display: inline-block; vertical-align: middle;" title="Selected: ' + escapeHtml(labNameToShow) + '">Selected: ' + escapeHtml(labNameToShow) + '</span>';
+                }
+            } else {
+                // There ARE new unprocessed items (totalCount > 0) OR no lab selected yet
+                if (textEl && btn) {
+                    textEl.innerHTML = window.selectedLabForBooking ? 'Book Now' : 'Choose Lab';
+                    btn.classList.remove('is-continue-booking');
+                    if (actionIconEl) actionIconEl.className = 'fa fa-vial ms-1';
+                }
+                
+                // Remove lab name from label if we are showing unprocessed items
+                if (labelEl.innerHTML.includes('Selected:')) {
+                    labelEl.innerHTML = labelEl.innerHTML.split(' <span class="badge')[0];
+                }
+            }
+        }
+
+        // Display price in floating bar
+        if (priceWrapper && priceEl) {
+            if (window.selectedLabForBooking && window.selectedLabForBooking.price !== undefined && window.selectedLabForBooking.price !== null) {
+                priceWrapper.style.display = 'block';
+                // Add new items total to the selected lab price (which is just the old items, maybe?)
+                // Actually if window.selectedLabForBooking exists, we might be on results page. 
+                // Let's just use combinedTotalPrice if they aren't replacing it
+                priceEl.innerText = '₹' + Number(window.selectedLabForBooking.price + calculatedTotal).toLocaleString('en-IN');
+                if (priceLabel) priceLabel.innerText = 'Total Price';
+            } else if (combinedTotalPrice > 0) {
+                priceWrapper.style.display = 'block';
+                priceEl.innerText = '₹' + Number(combinedTotalPrice).toLocaleString('en-IN');
+                if (priceLabel) priceLabel.innerText = window.location.pathname.includes('results') ? 'From' : 'Total Price';
+            } else {
+                const firstLabCard = document.querySelector('.lab-card');
+                if (firstLabCard && firstLabCard.dataset.price && parseFloat(firstLabCard.dataset.price) > 0) {
+                    priceWrapper.style.display = 'block';
+                    priceEl.innerText = '₹' + Number(firstLabCard.dataset.price).toLocaleString('en-IN');
+                    if (priceLabel) priceLabel.innerText = 'From';
+                } else {
+                    priceWrapper.style.display = 'none';
+                }
+            }
+        }
+
+        // Update drawer footer total price
+        if (drawerFooterPrice && drawerTotalPriceEl) {
+            const activePrice = (window.selectedLabForBooking && window.selectedLabForBooking.price) ? window.selectedLabForBooking.price + calculatedTotal : combinedTotalPrice;
+            if (activePrice > 0) {
+                drawerFooterPrice.style.display = 'flex';
+                drawerTotalPriceEl.innerText = '₹' + Number(activePrice).toLocaleString('en-IN');
+            } else {
+                drawerFooterPrice.style.display = 'none';
             }
         }
     } else {
         if (bar) bar.classList.remove('show');
+        if (priceWrapper) priceWrapper.style.display = 'none';
         closeSelectionDrawer();
     }
 
     // Render drawer list
+    const sessionItems = @json($sessionCartItemsForDrawer ?? []);
+    const allItemsToRender = [...sessionItems, ...items];
+
     if (drawerListEl) {
-        if (items.length === 0) {
+        if (allItemsToRender.length === 0) {
             drawerListEl.innerHTML = '<div class="text-center text-muted py-3">No items selected.</div>';
         } else {
             let html = '';
-            items.forEach(item => {
+            allItemsToRender.forEach(item => {
                 const badge = item.type === 'package' 
                     ? '<span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle rounded-pill px-2 py-0.5" style="font-size:10px;">Package</span>'
                     : '<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-2 py-0.5" style="font-size:10px;">Test</span>';
                 
+                const itemPrice = item.price && !isNaN(item.price) && parseFloat(item.price) > 0 
+                    ? `<span class="fw-bold text-primary small ms-2">₹${Number(item.price).toLocaleString('en-IN')}</span>` 
+                    : '';
+
+                let removeAction = '';
+                if (item.is_session) {
+                    removeAction = `<a href="{{ route('cart.index') }}" class="selection-item-remove text-decoration-none" title="Manage in Cart"><i class="fa fa-pen" style="font-size: 12px; color: #6c757d;"></i></a>`;
+                } else {
+                    removeAction = `<button type="button" class="selection-item-remove" title="Remove" onclick="removeItemSelection('${item.id}', '${item.type}')">
+                                        <i class="fa fa-times"></i>
+                                    </button>`;
+                }
+
                 html += `
                     <div class="selection-item-row">
                         <div class="pe-2">
                             <div class="fw-semibold text-dark small mb-1">${escapeHtml(item.name)}</div>
-                            <div>${badge}</div>
+                            <div class="d-flex align-items-center">
+                                ${badge}
+                                ${itemPrice}
+                            </div>
                         </div>
-                        <button type="button" class="selection-item-remove" title="Remove" onclick="removeItemSelection('${item.id}', '${item.type}')">
-                            <i class="fa fa-times"></i>
-                        </button>
+                        ${removeAction}
                     </div>
                 `;
             });
@@ -553,11 +720,9 @@ function redirectToChooseLab() {
             firstOtp.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
-
         window.location.href = "{{ route('patient.login') }}";
         return;
     }
-
     // When logged in, navigate to the Second Screen UI for available labs
     window.location.href = resultsUrl;
 }
@@ -575,6 +740,9 @@ function updateFloatingBarAction(type, data = null) {
     const btn = document.getElementById('floatingChooseLabBtn');
     const textEl = document.getElementById('floatingChooseLabText');
     const iconEl = document.getElementById('floatingChooseLabIcon');
+    const priceWrapper = document.getElementById('floatingBarPriceWrapper');
+    const priceEl = document.getElementById('floatingBarPrice');
+    const priceLabel = document.getElementById('floatingBarPriceLabel');
     if (!btn || !textEl) return;
 
     if (type === 'continue_booking' && data) {
@@ -582,15 +750,28 @@ function updateFloatingBarAction(type, data = null) {
         btn.classList.add('is-continue-booking');
         textEl.textContent = 'Continue Booking';
         if (iconEl) iconEl.className = 'fa fa-arrow-right ms-1';
+        if (data.price !== undefined && data.price !== null) {
+            if (priceWrapper) priceWrapper.style.display = 'block';
+            if (priceEl) priceEl.innerText = '₹' + Number(data.price).toLocaleString('en-IN');
+            if (priceLabel) priceLabel.innerText = 'Total Price';
+        }
     } else {
         window.selectedLabForBooking = null;
         btn.classList.remove('is-continue-booking');
-        textEl.textContent = 'Choose Lab';
+        textEl.textContent = 'Continue Booking';
         if (iconEl) iconEl.className = 'fa fa-arrow-right ms-1';
+        syncSelectionUI();
     }
 }
 
 function handleFloatingBarAction(btn) {
+    const items = getSelectedItems();
+    const sessionCartCount = {{ count($cart ?? []) }};
+    if (items.length === 0 && sessionCartCount > 0) {
+        window.location.href = "{{ route('cart.index') }}";
+        return;
+    }
+
     if (window.selectedLabForBooking && typeof submitLabToCart === 'function') {
         submitLabToCart(btn, window.selectedLabForBooking.mappingIds, window.selectedLabForBooking.packageMappingIds);
         return;
@@ -604,6 +785,69 @@ function handleFloatingBarAction(btn) {
             setTimeout(() => firstLabCard.classList.remove('pulse-highlight'), 1500);
             return;
         }
+    }
+
+    // Check if we already have a lab in the cart
+
+    const hasExistingLabInCart = {{ $hasLab ? 'true' : 'false' }};
+    const tempLabId = localStorage.getItem('temp_selected_lab_id');
+
+    if (hasExistingLabInCart || tempLabId) {
+        const items = getSelectedItems();
+        if (items.length === 0) {
+            alert('Please select at least one Test or Package.');
+            return;
+        }
+
+        const testIds = items.filter(i => i.type === 'test').map(i => i.id);
+        const packageIds = items.filter(i => i.type === 'package').map(i => i.id);
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Adding...';
+
+        const payload = {
+            test_ids: testIds,
+            package_ids: packageIds
+        };
+        
+        if (tempLabId && !hasExistingLabInCart) {
+            payload.requested_lab_id = tempLabId;
+        }
+
+        fetch("{{ route('cart.add') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Clear local storage and go to cart
+                saveSelectedItems([]);
+                localStorage.removeItem('temp_selected_lab_id');
+                localStorage.removeItem('temp_selected_lab_name');
+                window.location.href = "{{ route('cart.index') }}";
+            } else if (data.conflict) {
+                // Should not happen easily since we are adding by IDs and it falls back, 
+                // but just in case.
+                alert('Conflict with existing lab. Please choose again.');
+                redirectToChooseLab();
+            } else {
+                alert(data.message || 'Error adding to cart.');
+                btn.disabled = false;
+                btn.innerHTML = 'Add to Cart';
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            redirectToChooseLab();
+        });
+
+        return;
     }
 
     redirectToChooseLab();

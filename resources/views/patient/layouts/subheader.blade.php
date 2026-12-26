@@ -17,11 +17,11 @@
             <div class="right d-none d-md-flex align-items-center">
                 @auth('patient')
                     <a href="{{ route('patient.account') }}#tracking" class="text-decoration-none">
-                        <i class="fa-solid fa-truck-fast me-1"></i> Track Order
+                        <i class="fa-solid fa-truck-fast me-1"></i> Track Appointment
                     </a>
                 @else
                     <a href="{{ route('patient.login') }}" class="text-decoration-none">
-                        <i class="fa-solid fa-truck-fast me-1"></i> Track Order
+                        <i class="fa-solid fa-truck-fast me-1"></i> Track Appointment
                     </a>
                 @endauth
                 <a href="#" data-bs-toggle="modal" data-bs-target="#uploadPrescriptionModal" class="text-decoration-none">
@@ -188,13 +188,36 @@
 
             <!-- Right Actions: Cart & Hamburger Menu Button -->
             <div class="d-flex align-items-center gap-2">
-                <!-- Cart with Badge -->
-                <a href="{{ route('cart.index') }}" class="cart-icon-btn position-relative p-2" title="View Cart" style="color: #002d51;">
-                    <i class="fa-solid fa-cart-shopping fa-lg"></i>
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light" style="font-size: 9.5px; padding: 2px 6px;">
-                        {{ count(session('cart', [])) }}
-                    </span>
-                </a>
+                <!-- Cart with Badge (Dropdown) -->
+                @auth('patient')
+                    <div class="dropdown d-inline-block">
+                        <a href="#" class="cart-icon-btn dropdown-toggle position-relative p-2" data-bs-toggle="dropdown" aria-expanded="false" title="View Cart" style="color: #002d51;">
+                            <i class="fa-solid fa-cart-shopping fa-lg"></i>
+                            <span class="cartCountBadge position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light" style="font-size: 9.5px; padding: 2px 6px;">
+                                {{ count(session('cart', [])) }}
+                            </span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow-lg p-3 border-0" style="width: 290px; z-index: 1050; border-radius: 14px; margin-top: 10px;">
+                            <h6 class="border-bottom pb-2 mb-2 fw-bold text-dark">Cart Items</h6>
+                            @php $cartItems = session('cart', []); @endphp
+                            @if(count($cartItems) > 0)
+                                <div style="max-height: 200px; overflow-y: auto;">
+                                @foreach($cartItems as $item)
+                                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                        <div class="text-truncate pe-2" style="width: 100%;">
+                                            <small class="fw-bold d-block text-truncate text-dark">{{ $item['name'] }}</small>
+                                            <small class="text-primary fw-bold">₹{{ $item['price'] }}</small>
+                                        </div>
+                                    </div>
+                                @endforeach
+                                </div>
+                                <a href="{{ route('cart.index') }}" class="btn btn-primary btn-sm w-100 mt-2 rounded-pill fw-semibold">View Cart</a>
+                            @else
+                                <div class="text-center text-muted small py-2">Your cart is empty.</div>
+                            @endif
+                        </div>
+                    </div>
+                @endauth
 
                 <!-- Hamburger Menu Button -->
                 <button class="btn border-0 p-1 ms-1 d-flex align-items-center justify-content-center" style="color: #002d51; font-size: 1.25rem;" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Open Menu">
@@ -246,11 +269,6 @@
                              @endif
                          </div>
                      </div>
-                 @else
-                     <a href="{{ route('cart.index') }}" class="cart-icon-btn position-relative" title="View Cart">
-                         <i class="fa-solid fa-cart-shopping fa-lg"></i>
-                         <span class="cartCountBadge badge bg-danger position-absolute top-0 start-100 translate-middle" style="font-size: 9.5px; padding: 2px 5px;">{{ count(session('cart', [])) }}</span>
-                     </a>
                  @endauth
                 @guest('patient')
                     <a href="{{ route('patient.login') }}" style="text-decoration:none;">
@@ -281,7 +299,7 @@
                             <i class="fa fa-user-cog me-2 text-primary"></i> My Account
                         </a>
                         <a href="{{ route('patient.account') }}#tracking" class="account-item">
-                            <i class="fa-solid fa-truck-fast me-2 text-primary"></i> Track Order
+                            <i class="fa-solid fa-truck-fast me-2 text-primary"></i> Track Appointment
                         </a>
                         <form method="POST" action="{{ route('patient.logout') }}" onsubmit="localStorage.removeItem('selectedCity'); sessionStorage.removeItem('city_popup_shown');">
                             @csrf
@@ -340,7 +358,7 @@
                             style="border-color: #f1f5f9 !important; background: #f0f9ff; color: #0284c7; font-weight: 600;">
                             <div class="d-flex align-items-center">
                                 <i class="fa-solid fa-truck-fast me-3" style="width: 20px; font-size: 16px; color: #0284c7;"></i>
-                                <span>Track Order</span>
+                                <span>Track Appointment</span>
                             </div>
                             <span class="badge rounded-pill px-2.5 py-1" style="font-size: 11px; background: #e0f2fe; color: #0369a1;">Status</span>
                         </a>
@@ -350,7 +368,7 @@
                             style="border-color: #f1f5f9 !important; background: #f0f9ff; color: #0284c7; font-weight: 600;">
                             <div class="d-flex align-items-center">
                                 <i class="fa-solid fa-truck-fast me-3" style="width: 20px; font-size: 16px; color: #0284c7;"></i>
-                                <span>Track Order</span>
+                                <span>Track Appointment</span>
                             </div>
                             <span class="badge rounded-pill px-2.5 py-1" style="font-size: 11px; background: #e0f2fe; color: #0369a1;">Live</span>
                         </a>
@@ -404,6 +422,7 @@
                         <span>MRI-CT and Health Scan</span>
                     </a>
                 </li>
+                @auth('patient')
                 <li>
                     <a href="{{ route('cart.index') }}"
                         class="menu-link d-flex align-items-center justify-content-between py-3 px-4 border-bottom text-decoration-none" style="border-color: #f1f5f9 !important; font-weight: 500; font-size: 14.5px; color: #1e293b;">
@@ -414,6 +433,7 @@
                         <span class="badge bg-primary rounded-pill cartCountBadge">{{ count(session('cart', [])) }}</span>
                     </a>
                 </li>
+                @endauth
                 <li>
                     <a href="{{ route('about-us') }}"
                         class="menu-link d-flex align-items-center py-3 px-4 border-bottom text-decoration-none" style="border-color: #f1f5f9 !important; font-weight: 500; font-size: 14.5px; color: #1e293b;">
@@ -721,20 +741,20 @@
         <span class="position-absolute bottom-0 start-50 translate-middle-x rounded-pill" style="width: 24px; height: 2.5px; background-color: #0066cc;"></span>
     </a>
 
-    <!-- Track -->
+    <!-- Report -->
     @auth('patient')
-        <a href="{{ route('patient.account') }}#tracking"
+        <a href="{{ route('patient.account') }}#reports"
             class="nav-item text-center text-decoration-none small flex-grow-1 d-flex flex-column align-items-center justify-content-center"
             style="color: #64748b;">
-            <i class="fa-solid fa-truck-fast mb-0.5" style="font-size: 19px;"></i>
-            <span style="font-size: 10.5px; font-weight: 600;">Track</span>
+            <i class="fa-solid fa-file-medical mb-0.5" style="font-size: 19px;"></i>
+            <span style="font-size: 10.5px; font-weight: 600;">Report</span>
         </a>
     @else
         <a href="{{ route('patient.login') }}"
             class="nav-item text-center text-decoration-none small flex-grow-1 d-flex flex-column align-items-center justify-content-center"
             style="color: #64748b;">
-            <i class="fa-solid fa-truck-fast mb-0.5" style="font-size: 19px;"></i>
-            <span style="font-size: 10.5px; font-weight: 600;">Track</span>
+            <i class="fa-solid fa-file-medical mb-0.5" style="font-size: 19px;"></i>
+            <span style="font-size: 10.5px; font-weight: 600;">Report</span>
         </a>
     @endauth
 

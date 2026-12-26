@@ -37,7 +37,7 @@ class ReportResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {      
-        return Report::query();
+        return Report::query()->orderBy('created_at', 'desc');
     }
 
     public static function table(Tables\Table $table): Tables\Table
@@ -462,12 +462,10 @@ class ReportResource extends Resource
                             ->acceptedFileTypes(['application/pdf'])
                             ->directory('reports')
                             ->maxSize(10240)
-                            ->multiple()
-                            ->reorderable()
                             ->openable()
                             ->downloadable()
                             ->required()
-                            ->helperText('Upload a common PDF report file (or multiple pages to merge). It will be attached to all ' . $eligibleRecords->count() . ' selected test record(s).'),
+                            ->helperText('Upload a common PDF report file. It will be attached to all ' . $eligibleRecords->count() . ' selected test record(s).'),
 
                         Forms\Components\Textarea::make('remark')
                             ->label('Remark / Note')
@@ -763,17 +761,6 @@ Tables\Actions\BulkAction::make('mark_recollection_required')
             ->form(function (\Illuminate\Database\Eloquent\Collection $records) {
             static $notified = false;
 
-            if ($records->count() !== 1) {
-                if (! $notified) {
-                    $notified = true;
-                    \Filament\Notifications\Notification::make()
-                        ->title('Please select exactly one test record.')
-                        ->danger()
-                        ->send();
-                }
-                return [];
-            }
-
             $record = $records->first();
 
             $model = $record->type === 'test'
@@ -811,15 +798,6 @@ Tables\Actions\BulkAction::make('mark_recollection_required')
             ];
         })
         ->action(function (\Illuminate\Database\Eloquent\Collection $records, array $data) {
-
-            if ($records->count() !== 1) {
-                \Filament\Notifications\Notification::make()
-                    ->title('Please select exactly one test record.')
-                    ->danger()
-                    ->send();
-                return;
-            }
-
             $approval = $data['approval_status'];
             $remark   = $data['remark'] ?? null;
             $updated  = 0;
@@ -888,6 +866,8 @@ Tables\Actions\BulkAction::make('mark_recollection_required')
             }
         })
         ->deselectRecordsAfterCompletion(),
+
+
 
                 ])
 
@@ -1222,6 +1202,14 @@ Tables\Actions\BulkAction::make('mark_recollection_required')
                             ]);
                         })
                         ->modalFooterActions([]),
+                ])
+                ->groups([
+                    Tables\Grouping\Group::make('uhid')
+                        ->label('UHID')
+                        ->collapsible(),
+                    Tables\Grouping\Group::make('order_id')
+                        ->label('Booking ID')
+                        ->collapsible(),
                 ])
                 ->defaultSort('created_at', 'desc');
     }

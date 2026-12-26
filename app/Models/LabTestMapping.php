@@ -32,5 +32,9 @@ class LabTestMapping extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
-    
+
+    public function getReportingTimeAttribute($value): ?string
+    {
+        return $value !== null ? format_reporting_time($value, $value) : null;
+    }
 }

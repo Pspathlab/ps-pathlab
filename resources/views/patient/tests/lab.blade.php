@@ -48,7 +48,7 @@
 
                             @if($mapping->reporting_time)
                                 <p class="text-muted mb-3 small">
-                                    <i class="fa fa-clock me-1"></i> Report in: <strong>{{ $mapping->reporting_time }}</strong>
+                                    <i class="fa fa-clock me-1"></i> Report in: <strong>{{ format_reporting_time($mapping->reporting_time) }}</strong>
                                 </p>
                             @endif
 

@@ -41,11 +41,16 @@ class PatientDocumentController extends Controller
         ]);
 
         // Store uploaded file temporarily
-        $tempPath = $request->file('file')->store('tmp', 'local'); // local disk (storage/app/tmp)
-        $tempFullPath = storage_path('app/' . $tempPath);
+        $tempPath = $request->file('file')->store('tmp', 'local'); 
+        $tempFullPath = Storage::disk('local')->path($tempPath);
 
-        // Attempt to decrypt if needed
-        $decryptedPath = PdfHandlerService::preparePdf($tempFullPath);
+        // Attempt to decrypt if needed, only for PDFs
+        $extension = strtolower(pathinfo($tempFullPath, PATHINFO_EXTENSION));
+        if ($extension === 'pdf') {
+            $decryptedPath = PdfHandlerService::preparePdf($tempFullPath);
+        } else {
+            $decryptedPath = $tempFullPath;
+        }
 
         // Move the (possibly decrypted) file to the public storage directory
         $finalFileName = basename($decryptedPath);

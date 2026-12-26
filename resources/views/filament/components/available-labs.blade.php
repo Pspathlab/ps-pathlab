@@ -20,7 +20,8 @@ if ($location &&
         ->where(function ($q) use ($location) {
             $q->where('labs.city', 'like', "%{$location}%")
               ->orWhere('labs.pincode', 'like', "%{$location}%")
-              ->orWhere('labs.address', 'like', "%{$location}%");
+              ->orWhere('labs.address', 'like', "%{$location}%")
+              ->orWhere('labs.state', 'like', "%{$location}%");
         });
 
     // Lab Test Selection
@@ -208,7 +209,7 @@ if (!empty($lab->package_test_ids)) {
 								    </span>
 								@endif
                                 @if(isset($reportings[$index]))
-                                    <span class="text-gray-600 font-semibold text-[15px]">Reporting Time - {{ $reportings[$index] }}</span>
+                                    <span class="text-gray-600 font-semibold text-[15px]">Reporting Time - {{ format_reporting_time($reportings[$index]) }}</span>
                                 @endif
                                 @if(isset($preparations[$index]))
                                     <span class="text-gray-600 font-semibold text-[15px]">Preparation - {{ $preparations[$index] }}</span>

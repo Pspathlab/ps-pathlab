@@ -3,7 +3,7 @@
 @section('content')
 <div class="container py-5">
     <h3 class="mb-4 fw-bold text-center">Our Labs</h3>
-
+  
     <div class="row g-4">
     @foreach($labs as $lab)
         <div class="col-lg-3 col-md-3 col-6">
@@ -13,9 +13,7 @@
                 <a href="{{ route('lab.show', $lab->url) }}" class="text-decoration-none">
 
                     <div class="partner-img-wrapper d-flex align-items-center justify-content-center mb-2">
-                        <img src="{{ asset('storage/'.$lab->logo) }}"
-                             class="img-fluid partner-img"
-                             alt="{{ $lab->name }}">
+                     
                     </div>
 
                     <p class="fw-semibold text-dark small mt-2 mb-1">

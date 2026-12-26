@@ -53,9 +53,10 @@ class HomeController extends Controller
         $popularSearches = collect();
         foreach ($popularTests as $t) {
             $popularSearches->push([
-                'id'   => $t->id,
-                'name' => trim($t->test_name),
-                'type' => 'test',
+                'id'            => $t->id,
+                'name'          => trim($t->test_name),
+                'type'          => 'test',
+                'department_id' => $t->department_id,
             ]);
         }
         foreach ($popularPkgs as $p) {

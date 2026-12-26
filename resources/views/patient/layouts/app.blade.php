@@ -11,10 +11,8 @@
     <link rel="stylesheet" href="{{ asset('css/home/style.css') }}?v={{ time() }}">
     <script src="{{ asset('css/home/script.js') }}?v={{ time() }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Caveat:wght@600;700&family=Outfit:wght@500;600;700;800&display=swap">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-     @yield('style')
+    @yield('style')
     {{-- CSS files --}}
     {{-- @vite(['resources/css/app.css', 'resources/css/frontend.css']) --}}
 </head>
@@ -210,9 +208,10 @@
         </a>
     </div>
 
-    {{-- Floating Selection Bar --}}
-    @include('patient.partials.floating-cart-bar')
-
+    {{-- Floating Selection Bar (hidden on cart and checkout pages) --}}
+    @if(!request()->routeIs('cart.index') && !request()->routeIs('checkout'))
+        @include('patient.partials.floating-cart-bar')
+    @endif
     {{-- JS files --}}
     @vite('resources/js/app.js')
     @yield('scripts')
@@ -350,8 +349,6 @@
         </div>
     </div>
 </div> --}}
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", function() {

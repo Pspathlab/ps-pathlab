@@ -68,9 +68,8 @@ class Package extends Model
 	    return $this->hasMany(PackageMapping::class, 'package_id');
 	}
 
-
-
-
-
-
+    public function getReportingTimeAttribute($value): ?string
+    {
+        return $value !== null ? format_reporting_time($value, $value) : null;
+    }
 }

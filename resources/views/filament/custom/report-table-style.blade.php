@@ -89,4 +89,30 @@
         font-size: 0.75rem !important;
     }
 }
+    /* Scrollable Bulk Actions Header */
+    .fi-ta-header,
+    .fi-ta-header-toolbar,
+    .fi-ta-actions,
+    .fi-ta-header-toolbar > div,
+    .fi-ta-header-toolbar .flex {
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .fi-ta-header .fi-btn,
+    .fi-ta-header-toolbar .fi-btn,
+    .fi-ta-actions .fi-btn {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+
+    .fi-ta-header-toolbar::-webkit-scrollbar {
+        height: 6px;
+    }
+    .fi-ta-header-toolbar::-webkit-scrollbar-thumb {
+        background-color: rgba(156, 163, 175, 0.5);
+        border-radius: 9999px;
+    }
 </style>

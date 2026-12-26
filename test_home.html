@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Home</title>
@@ -10,352 +11,368 @@
     <link rel="stylesheet" href="http://localhost/css/home/style.css">
     <script src="http://localhost/css/home/script.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-         
-    
+
+
 </head>
 <style>
-.announcement-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.55);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 99999;
-    animation: fadeIn 0.4s ease;
-}
+    .announcement-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.55);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+        animation: fadeIn 0.4s ease;
+    }
 
-.announcement-box {
-    width: 95%;
-    max-width: 540px;
-    background: #fff;
-    border-radius: 18px;
-    padding: 25px;
-    position: relative;
-    animation: slideUp 0.4s ease;
-}
+    .announcement-box {
+        width: 95%;
+        max-width: 540px;
+        background: #fff;
+        border-radius: 18px;
+        padding: 25px;
+        position: relative;
+        animation: slideUp 0.4s ease;
+    }
 
-.close-btn {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    background: none;
-    border: none;
-    font-size: 28px;
-    cursor: pointer;
-}
-.announcement-message {
-    font-size: 26px;
-    color: #fd7e14;
-}
-.announcement-title {
-    font-size: 18px;
-    color: #1a9ca6;
+    .close-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+    }
 
-}
+    .announcement-message {
+        font-size: 26px;
+        color: #fd7e14;
+    }
 
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
+    .announcement-title {
+        font-size: 18px;
+        color: #1a9ca6;
 
-@keyframes slideUp {
-    from { transform: translateY(20px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-}
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            transform: translateY(20px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
 </style>
 
 <body>
-   
-    
+
+
     <div class="top-accreditation">
         <div class="container">
             <span><i class="fa-regular fa-circle-check"></i> NABL Accredited Laboratory</span>
             <span class="divider">|</span>
             <span><i class="fa-regular fa-circle-check"></i> ISO 15189:2022 Certified</span>
         </div>
-    </div>    <header>
-    <div class="header-top">
-        <div class="left">
-            <a href="tel:9205394886"><i class="fa-solid fa-phone"></i>
-                9205394886</a>
-            <div class="location" data-bs-toggle="modal" data-bs-target="#locationModal" style="cursor:pointer;">
-                <i class="fa-solid fa-location-dot"></i> <span id="headerCityName">Delhi</span> <i
-                    class="fa-solid fa-chevron-down"></i>
+    </div>
+    <header>
+        <div class="header-top">
+            <div class="left">
+                <a href="tel:9205394886"><i class="fa-solid fa-phone"></i>
+                    9205394886</a>
+                <div class="location" data-bs-toggle="modal" data-bs-target="#locationModal" style="cursor:pointer;">
+                    <i class="fa-solid fa-location-dot"></i> <span id="headerCityName">Delhi</span> <i
+                        class="fa-solid fa-chevron-down"></i>
+                </div>
+            </div>
+            <div class="right">
+                <a href="http://localhost/login"><i class="fa-solid fa-truck-fast me-1"></i> Track Appointment</a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#uploadPrescriptionModal"><i
+                        class="fa-solid fa-file-medical me-1"></i> Upload Prescription</a>
             </div>
         </div>
-        <div class="right">
-                            <a href="http://localhost/login"><i class="fa-solid fa-truck-fast me-1"></i> Track Order</a>
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#uploadPrescriptionModal"><i
-                    class="fa-solid fa-file-medical me-1"></i> Upload Prescription</a>
-        </div>
-    </div>
 
-    <nav class="navbar">
-        <div class="logo">
-            <a href="http://localhost">
-                <img src="http://localhost/storage/settings/logo/1767720240-LAB LATTER HEAD OK AAA.png"
-                    alt="PS Pathlab">
-            </a>
-        </div>
-        <ul>
-            <li><a href="http://localhost">Home</a></li>
-            <li><a href="http://localhost/lab-tests">Tests</a></li>
-            <li><a href="http://localhost/packages">Packages</a></li>
-            <li><a href="">MRI-CT and Health Scan </a></li>
-            <li><a href="http://localhost/about-us">About Us</a></li>
-            <li><a href="http://localhost/blog">Blogs</a></li>
-        </ul>
-        <div class="nav-right">
-            <a href="http://localhost/cart" class="cart" style="color: inherit; text-decoration: none;"
-                title="View Cart">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span id="cartCountBadge">0</span>
-            </a>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="http://localhost">
+                    <img src="http://localhost/storage/settings/logo/1767720240-LAB LATTER HEAD OK AAA.png"
+                        alt="PS Pathlab">
+                </a>
+            </div>
+            <ul>
+                <li><a href="http://localhost">Home</a></li>
+                <li><a href="http://localhost/lab-tests">Tests</a></li>
+                <li><a href="http://localhost/packages">Packages</a></li>
+                <li><a href="">MRI-CT and Health Scan </a></li>
+                <li><a href="http://localhost/about-us">About Us</a></li>
+                <li><a href="http://localhost/blog">Blogs</a></li>
+            </ul>
+            <div class="nav-right">
+                <a href="http://localhost/cart" class="cart" style="color: inherit; text-decoration: none;"
+                    title="View Cart">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="cartCountBadge">0</span>
+                </a>
 
-                            <a href="http://localhost/login" style="text-decoration:none;">
+                <a href="http://localhost/login" style="text-decoration:none;">
                     <button type="button"><i class="fa-regular fa-user"></i> Login</button>
                 </a>
-                    </div>
-    </nav>
-</header>
-<!-- Persistent Mobile Bottom Navigation Bar -->
-<div class="mobile-bottom-navbar d-md-none">
-    <div class="mobile-nav-container">
+            </div>
+        </nav>
+    </header>
+    <!-- Persistent Mobile Bottom Navigation Bar -->
+    <div class="mobile-bottom-navbar d-md-none">
+        <div class="mobile-nav-container">
 
-        <!-- Home Navigation Item -->
-        <a href="http://localhost" class="mobile-nav-item active">
-            <i class="fas fa-home"></i>
-            <span>Home</span>
-        </a>
+            <!-- Home Navigation Item -->
+            <a href="http://localhost" class="mobile-nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
 
-        <!-- WhatsApp Quick Connect Item -->
-        <a href="https://wa.me/1234567890" target="_blank" class="mobile-nav-item whatsapp-item">
-            <i class="fab fa-whatsapp"></i>
-            <span>WhatsApp</span>
-        </a>
+            <!-- WhatsApp Quick Connect Item -->
+            <a href="https://wa.me/1234567890" target="_blank" class="mobile-nav-item whatsapp-item">
+                <i class="fab fa-whatsapp"></i>
+                <span>WhatsApp</span>
+            </a>
 
-        <!-- Direct Phone Link Item -->
-        <a href="tel:+1234567890" class="mobile-nav-item call-item">
-            <i class="fas fa-phone-alt"></i>
-            <span>Call Now</span>
-        </a>
+            <!-- Direct Phone Link Item -->
+            <a href="tel:+1234567890" class="mobile-nav-item call-item">
+                <i class="fas fa-phone-alt"></i>
+                <span>Call Now</span>
+            </a>
 
-        <!-- Toggle Menu Button connected to Offcanvas -->
-        <a href="#" class="mobile-nav-item menu-toggle-btn" id="mobileMenuTrigger" data-bs-toggle="offcanvas"
-            data-bs-target="#mobileMenu">
-            <i class="fas fa-bars"></i>
-            <span>Menu</span>
-        </a>
+            <!-- Toggle Menu Button connected to Offcanvas -->
+            <a href="#" class="mobile-nav-item menu-toggle-btn" id="mobileMenuTrigger" data-bs-toggle="offcanvas"
+                data-bs-target="#mobileMenu">
+                <i class="fas fa-bars"></i>
+                <span>Menu</span>
+            </a>
 
-    </div>
-</div>
-
-<div class="offcanvas offcanvas-start text-white bg-dark" tabindex="-1" id="mobileMenu">
-    <div class="offcanvas-header border-bottom border-secondary">
-        <a href="http://localhost" class="navbar-brand">
-            <img src="http://localhost/storage/settings/logo/1767720240-LAB LATTER HEAD OK AAA.png"
-                height="70">
-        </a>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
     </div>
 
-    <div class="offcanvas-body p-0">
-        <ul class="list-unstyled m-0">
-            <li>
-                <a href="http://localhost"
-                    class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
-                    <i class="fa fa-home me-2"></i> Home
-                </a>
-            </li>
-            <li>
-                <a href="http://localhost/packages"
-                    class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
-                    <i class="fa fa-heartbeat me-2"></i> Health Packages
-                </a>
-            </li>
-            <li>
-                <a href="http://localhost/lab-tests"
-                    class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
-                    <i class="fa fa-vials me-2"></i> Lab Tests
-                </a>
-            </li>
-            <li>
-                <a href="http://localhost/about-us"
-                    class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
-                    <i class="fa fa-info-circle me-2"></i> About Us
-                </a>
-            </li>
-            <li>
-                <a href="http://localhost/blog"
-                    class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
-                    <i class="fa fa-blog me-2"></i> Blogs
-                </a>
-            </li>
+    <div class="offcanvas offcanvas-start text-white bg-dark" tabindex="-1" id="mobileMenu">
+        <div class="offcanvas-header border-bottom border-secondary">
+            <a href="http://localhost" class="navbar-brand">
+                <img src="http://localhost/storage/settings/logo/1767720240-LAB LATTER HEAD OK AAA.png" height="70">
+            </a>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
 
-                            <li>
+        <div class="offcanvas-body p-0">
+            <ul class="list-unstyled m-0">
+                <li>
+                    <a href="http://localhost"
+                        class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
+                        <i class="fa fa-home me-2"></i> Home
+                    </a>
+                </li>
+                <li>
+                    <a href="http://localhost/packages"
+                        class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
+                        <i class="fa fa-heartbeat me-2"></i> Health Packages
+                    </a>
+                </li>
+                <li>
+                    <a href="http://localhost/lab-tests"
+                        class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
+                        <i class="fa fa-vials me-2"></i> Lab Tests
+                    </a>
+                </li>
+                <li>
+                    <a href="http://localhost/about-us"
+                        class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
+                        <i class="fa fa-info-circle me-2"></i> About Us
+                    </a>
+                </li>
+                <li>
+                    <a href="http://localhost/blog"
+                        class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
+                        <i class="fa fa-blog me-2"></i> Blogs
+                    </a>
+                </li>
+
+                <li>
                     <a href="http://localhost/login"
                         class="menu-link text-white d-block py-3 px-4 border-bottom text-decoration-none">
                         <i class="fa fa-sign-in-alt me-2"></i> Login
                     </a>
                 </li>
-            
-                    </ul>
+
+            </ul>
+        </div>
     </div>
-</div>
 
-<!-- (Modal sections for locationModal and uploadPrescriptionModal remain exactly as provided) -->
+    <!-- (Modal sections for locationModal and uploadPrescriptionModal remain exactly as provided) -->
 
-<div class="modal fade" id="locationModal" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal fade" id="locationModal" data-bs-backdrop="static" data-bs-keyboard="false">
 
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
-            <div class="modal-header border-0 pb-0">
-                <h4 class="modal-title fw-bold text-primary">📍 Select Your Location</h4>
-            </div>
-            <div class="px-4 pb-2">
-                <div class="input-group rounded-pill shadow-sm" style="overflow: hidden;">
-                    <span class="input-group-text bg-white border-0"><i class="fa fa-search text-muted"></i></span>
-                    <input type="text" class="form-control border-0" placeholder="Search your city..."
-                        id="popupLocationSearch">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header border-0 pb-0">
+                    <h4 class="modal-title fw-bold text-primary">📍 Select Your Location</h4>
                 </div>
-            </div>
-            <div class="modal-body pt-0">
-                <div class="row g-3" id="popupLocationList">
-                                            <div class="col-6 col-md-4 city-popup-item" data-name="Ghaziabad"
-                            data-url="ghaziabad" style="cursor:pointer;">
+                <div class="px-4 pb-2">
+                    <div class="input-group rounded-pill shadow-sm" style="overflow: hidden;">
+                        <span class="input-group-text bg-white border-0"><i class="fa fa-search text-muted"></i></span>
+                        <input type="text" class="form-control border-0" placeholder="Search your city..."
+                            id="popupLocationSearch">
+                    </div>
+                </div>
+                <div class="modal-body pt-0">
+                    <div class="row g-3" id="popupLocationList">
+                        <div class="col-6 col-md-4 city-popup-item" data-name="Ghaziabad" data-url="ghaziabad"
+                            style="cursor:pointer;">
                             <div class="city-box p-3 text-center border rounded-4 shadow-sm h-100">
-                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city"
-                                    width="40" class="mb-2 opacity-75">
+                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city" width="40"
+                                    class="mb-2 opacity-75">
                                 <h6 class="fw-bold">Ghaziabad</h6>
                             </div>
                         </div>
-                                            <div class="col-6 col-md-4 city-popup-item" data-name="Noida"
-                            data-url="noida" style="cursor:pointer;">
+                        <div class="col-6 col-md-4 city-popup-item" data-name="Noida" data-url="noida"
+                            style="cursor:pointer;">
                             <div class="city-box p-3 text-center border rounded-4 shadow-sm h-100">
-                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city"
-                                    width="40" class="mb-2 opacity-75">
+                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city" width="40"
+                                    class="mb-2 opacity-75">
                                 <h6 class="fw-bold">Noida</h6>
                             </div>
                         </div>
-                                            <div class="col-6 col-md-4 city-popup-item" data-name="New Delhi"
-                            data-url="new-delhi" style="cursor:pointer;">
+                        <div class="col-6 col-md-4 city-popup-item" data-name="New Delhi" data-url="new-delhi"
+                            style="cursor:pointer;">
                             <div class="city-box p-3 text-center border rounded-4 shadow-sm h-100">
-                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city"
-                                    width="40" class="mb-2 opacity-75">
+                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city" width="40"
+                                    class="mb-2 opacity-75">
                                 <h6 class="fw-bold">New Delhi</h6>
                             </div>
                         </div>
-                                            <div class="col-6 col-md-4 city-popup-item" data-name="Greater Noida"
-                            data-url="greater-noida" style="cursor:pointer;">
+                        <div class="col-6 col-md-4 city-popup-item" data-name="Greater Noida" data-url="greater-noida"
+                            style="cursor:pointer;">
                             <div class="city-box p-3 text-center border rounded-4 shadow-sm h-100">
-                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city"
-                                    width="40" class="mb-2 opacity-75">
+                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city" width="40"
+                                    class="mb-2 opacity-75">
                                 <h6 class="fw-bold">Greater Noida</h6>
                             </div>
                         </div>
-                                            <div class="col-6 col-md-4 city-popup-item" data-name="Gurgaon"
-                            data-url="gurgaon" style="cursor:pointer;">
+                        <div class="col-6 col-md-4 city-popup-item" data-name="Gurgaon" data-url="gurgaon"
+                            style="cursor:pointer;">
                             <div class="city-box p-3 text-center border rounded-4 shadow-sm h-100">
-                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city"
-                                    width="40" class="mb-2 opacity-75">
+                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city" width="40"
+                                    class="mb-2 opacity-75">
                                 <h6 class="fw-bold">Gurgaon</h6>
                             </div>
                         </div>
-                                            <div class="col-6 col-md-4 city-popup-item" data-name="Faridabad"
-                            data-url="faridabad" style="cursor:pointer;">
+                        <div class="col-6 col-md-4 city-popup-item" data-name="Faridabad" data-url="faridabad"
+                            style="cursor:pointer;">
                             <div class="city-box p-3 text-center border rounded-4 shadow-sm h-100">
-                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city"
-                                    width="40" class="mb-2 opacity-75">
+                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city" width="40"
+                                    class="mb-2 opacity-75">
                                 <h6 class="fw-bold">Faridabad</h6>
                             </div>
                         </div>
-                                            <div class="col-6 col-md-4 city-popup-item" data-name="Patna"
-                            data-url="patna" style="cursor:pointer;">
+                        <div class="col-6 col-md-4 city-popup-item" data-name="Patna" data-url="patna"
+                            style="cursor:pointer;">
                             <div class="city-box p-3 text-center border rounded-4 shadow-sm h-100">
-                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city"
-                                    width="40" class="mb-2 opacity-75">
+                                <img src="https://cdn-icons-png.flaticon.com/512/854/854878.png" alt="city" width="40"
+                                    class="mb-2 opacity-75">
                                 <h6 class="fw-bold">Patna</h6>
                             </div>
                         </div>
-                                    </div>
-            </div>
-            <div class="modal-footer border-0 justify-content-center pb-4">
-                <small class="text-muted">Showing 7 available locations</small>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<div class="modal fade" id="uploadPrescriptionModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-header bg-primary text-white rounded-top-4">
-                <h5 class="modal-title fw-semibold"><i class="bi bi-upload me-2"></i> Upload Prescription</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-
-            <form action="http://localhost/patient-documents/store" method="POST" enctype="multipart/form-data">
-                <input type="hidden" name="_token" value="Gc2P3nwkk7a0T8XQ2URDINC4vcX7TkkaGfnBYz1J" autocomplete="off">                <div class="modal-body p-4">
-                    <p class="text-muted mb-4">Upload your prescription and our team will assist you shortly.</p>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold"><i class="bi bi-person me-1 text-primary"></i>
-                                Full Name</label>
-                            <input type="text" name="name" class="form-control form-control-lg"
-                                placeholder="Enter your full name" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold"><i class="bi bi-envelope me-1 text-primary"></i>
-                                Email Address</label>
-                            <input type="email" name="email" class="form-control form-control-lg"
-                                placeholder="Enter email address" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold"><i class="bi bi-telephone me-1 text-primary"></i>
-                                Mobile Number</label>
-                            <input type="text" name="phone" class="form-control form-control-lg" maxlength="10"
-                                inputmode="numeric" placeholder="10-digit mobile number"
-                                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,10)" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold"><i
-                                    class="bi bi-clipboard-pulse me-1 text-primary"></i> Service Type</label>
-                            <select name="service_type" class="form-select form-select-lg" required>
-                                <option value="">Select Service</option>
-                                <option value="Lab Test">Lab Test</option>
-                                <option value="Medicine">Medicine</option>
-                                <option value="Home Care">Home Care</option>
-                                <option value="In Clinic Appointment">In Clinic Appointment</option>
-                            </select>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label fw-semibold"><i
-                                    class="bi bi-file-earmark-medical me-1 text-primary"></i> Upload
-                                Prescription</label>
-                            <input type="file" name="file" class="form-control form-control-lg" required>
-                            <small class="text-muted">Accepted formats: PDF, JPG, PNG (Max 5MB)</small>
-                        </div>
                     </div>
                 </div>
-                <div class="modal-footer border-0 px-4 pb-4">
-                    <button type="submit" class="btn btn-primary btn-lg w-100"><i
-                            class="bi bi-cloud-upload me-2"></i> Upload Prescription</button>
+                <div class="modal-footer border-0 justify-content-center pb-4">
+                    <small class="text-muted">Showing 7 available locations</small>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
-</div>
-    
+
+
+    <div class="modal fade" id="uploadPrescriptionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-primary text-white rounded-top-4">
+                    <h5 class="modal-title fw-semibold"><i class="bi bi-upload me-2"></i> Upload Prescription</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form action="http://localhost/patient-documents/store" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="_token" value="Gc2P3nwkk7a0T8XQ2URDINC4vcX7TkkaGfnBYz1J"
+                        autocomplete="off">
+                    <div class="modal-body p-4">
+                        <p class="text-muted mb-4">Upload your prescription and our team will assist you shortly.</p>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold"><i class="bi bi-person me-1 text-primary"></i>
+                                    Full Name</label>
+                                <input type="text" name="name" class="form-control form-control-lg"
+                                    placeholder="Enter your full name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold"><i class="bi bi-envelope me-1 text-primary"></i>
+                                    Email Address</label>
+                                <input type="email" name="email" class="form-control form-control-lg"
+                                    placeholder="Enter email address" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold"><i class="bi bi-telephone me-1 text-primary"></i>
+                                    Mobile Number</label>
+                                <input type="text" name="phone" class="form-control form-control-lg" maxlength="10"
+                                    inputmode="numeric" placeholder="10-digit mobile number"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,10)" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold"><i
+                                        class="bi bi-clipboard-pulse me-1 text-primary"></i> Service Type</label>
+                                <select name="service_type" class="form-select form-select-lg" required>
+                                    <option value="">Select Service</option>
+                                    <option value="Lab Test">Lab Test</option>
+                                    <option value="Medicine">Medicine</option>
+                                    <option value="Home Care">Home Care</option>
+                                    <option value="In Clinic Appointment">In Clinic Appointment</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold"><i
+                                        class="bi bi-file-earmark-medical me-1 text-primary"></i> Upload
+                                    Prescription</label>
+                                <input type="file" name="file" class="form-control form-control-lg" required>
+                                <small class="text-muted">Accepted formats: PDF, JPG, PNG (Max 5MB)</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 px-4 pb-4">
+                        <button type="submit" class="btn btn-primary btn-lg w-100"><i
+                                class="bi bi-cloud-upload me-2"></i> Upload Prescription</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <main>
-                <!-- HERO SECTION -->
+        <!-- HERO SECTION -->
         <section class="hero">
             <div class="container">
                 <h1>Book Lab Tests & Health Checkups</h1>
@@ -365,7 +382,8 @@
                     <div class="search-box">
                         <div class="input-group">
                             <i class="fa fa-search"></i>
-                            <input type="text" id="searchInput" placeholder="Search for tests, profiles or health packages" autocomplete="off">
+                            <input type="text" id="searchInput"
+                                placeholder="Search for tests, profiles or health packages" autocomplete="off">
                             <div id="selectedTags" class="mt-2"></div>
 
                         </div>
@@ -414,142 +432,104 @@
                     <p>Choose from our comprehensive range of health tests</p>
                 </div>
 
-                
+
                 <div class="categories-grid" id="main-categories-grid">
-                                                                    <div class="category-card" 
-                             data-category-id="1"
-                             data-category-name="FULL BODY CHECKUP"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-fullbody">
-                                                                    <i class="fa-solid fa-stethoscope"></i>
-                                                            </div>
-                            <span class="category-name">FULL BODY CHECKUP</span>
+                    <div class="category-card" data-category-id="1" data-category-name="FULL BODY CHECKUP"
+                        data-subcategories="[]" onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-fullbody">
+                            <i class="fa-solid fa-stethoscope"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="9"
-                             data-category-name="FEVER SCREENIG PACKAGES"
-                             data-subcategories="[{&amp;quot;id&amp;quot;:1,&amp;quot;category_id&amp;quot;:9,&amp;quot;name&amp;quot;:&amp;quot;high fever&amp;quot;,&amp;quot;slug&amp;quot;:&amp;quot;high-fever&amp;quot;,&amp;quot;status&amp;quot;:true,&amp;quot;created_at&amp;quot;:&amp;quot;2026-07-28T15:41:45.000000Z&amp;quot;,&amp;quot;updated_at&amp;quot;:&amp;quot;2026-07-28T15:41:45.000000Z&amp;quot;}]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-fullbody">
-                                                                    <i class="fa-solid fa-temperature-high"></i>
-                                                            </div>
-                            <span class="category-name">FEVER SCREENIG PACKAGES</span>
+                        <span class="category-name">FULL BODY CHECKUP</span>
+                    </div>
+                    <div class="category-card" data-category-id="9" data-category-name="FEVER SCREENIG PACKAGES"
+                        data-subcategories="[{&amp;quot;id&amp;quot;:1,&amp;quot;category_id&amp;quot;:9,&amp;quot;name&amp;quot;:&amp;quot;high fever&amp;quot;,&amp;quot;slug&amp;quot;:&amp;quot;high-fever&amp;quot;,&amp;quot;status&amp;quot;:true,&amp;quot;created_at&amp;quot;:&amp;quot;2026-07-28T15:41:45.000000Z&amp;quot;,&amp;quot;updated_at&amp;quot;:&amp;quot;2026-07-28T15:41:45.000000Z&amp;quot;}]"
+                        onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-fullbody">
+                            <i class="fa-solid fa-temperature-high"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="11"
-                             data-category-name="BONE CARE HEALTH PACKAGES"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-bone">
-                                                                    <i class="fa-solid fa-bone"></i>
-                                                            </div>
-                            <span class="category-name">BONE CARE HEALTH PACKAGES</span>
+                        <span class="category-name">FEVER SCREENIG PACKAGES</span>
+                    </div>
+                    <div class="category-card" data-category-id="11" data-category-name="BONE CARE HEALTH PACKAGES"
+                        data-subcategories="[]" onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-bone">
+                            <i class="fa-solid fa-bone"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="12"
-                             data-category-name="ARTHRITIS CARE PACKAGES"
-                             data-subcategories="[{&amp;quot;id&amp;quot;:2,&amp;quot;category_id&amp;quot;:12,&amp;quot;name&amp;quot;:&amp;quot;tesr&amp;quot;,&amp;quot;slug&amp;quot;:&amp;quot;tesr&amp;quot;,&amp;quot;status&amp;quot;:true,&amp;quot;created_at&amp;quot;:&amp;quot;2026-07-28T16:02:07.000000Z&amp;quot;,&amp;quot;updated_at&amp;quot;:&amp;quot;2026-07-28T16:02:07.000000Z&amp;quot;}]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-bone">
-                                                                    <i class="fa-solid fa-bone"></i>
-                                                            </div>
-                            <span class="category-name">ARTHRITIS CARE PACKAGES</span>
+                        <span class="category-name">BONE CARE HEALTH PACKAGES</span>
+                    </div>
+                    <div class="category-card" data-category-id="12" data-category-name="ARTHRITIS CARE PACKAGES"
+                        data-subcategories="[{&amp;quot;id&amp;quot;:2,&amp;quot;category_id&amp;quot;:12,&amp;quot;name&amp;quot;:&amp;quot;tesr&amp;quot;,&amp;quot;slug&amp;quot;:&amp;quot;tesr&amp;quot;,&amp;quot;status&amp;quot;:true,&amp;quot;created_at&amp;quot;:&amp;quot;2026-07-28T16:02:07.000000Z&amp;quot;,&amp;quot;updated_at&amp;quot;:&amp;quot;2026-07-28T16:02:07.000000Z&amp;quot;}]"
+                        onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-bone">
+                            <i class="fa-solid fa-bone"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="13"
-                             data-category-name="COAGULATION CHACK PACKAGES"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-blood">
-                                                                    <i class="fa-solid fa-notes-medical"></i>
-                                                            </div>
-                            <span class="category-name">COAGULATION CHACK PACKAGES</span>
+                        <span class="category-name">ARTHRITIS CARE PACKAGES</span>
+                    </div>
+                    <div class="category-card" data-category-id="13" data-category-name="COAGULATION CHACK PACKAGES"
+                        data-subcategories="[]" onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-blood">
+                            <i class="fa-solid fa-notes-medical"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="14"
-                             data-category-name="PRE ANESTHESIA CARE"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-blood">
-                                                                    <i class="fa-solid fa-notes-medical"></i>
-                                                            </div>
-                            <span class="category-name">PRE ANESTHESIA CARE</span>
+                        <span class="category-name">COAGULATION CHACK PACKAGES</span>
+                    </div>
+                    <div class="category-card" data-category-id="14" data-category-name="PRE ANESTHESIA CARE"
+                        data-subcategories="[]" onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-blood">
+                            <i class="fa-solid fa-notes-medical"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="15"
-                             data-category-name="DIABETIC CARE PACKAGES"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-diabetes">
-                                                                    <i class="fa-solid fa-heart-pulse"></i>
-                                                            </div>
-                            <span class="category-name">DIABETIC CARE PACKAGES</span>
+                        <span class="category-name">PRE ANESTHESIA CARE</span>
+                    </div>
+                    <div class="category-card" data-category-id="15" data-category-name="DIABETIC CARE PACKAGES"
+                        data-subcategories="[]" onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-diabetes">
+                            <i class="fa-solid fa-heart-pulse"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="17"
-                             data-category-name="PREGNANCY CARE PACKAGE"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-women">
-                                                                    <i class="fa-solid fa-baby"></i>
-                                                            </div>
-                            <span class="category-name">PREGNANCY CARE PACKAGE</span>
+                        <span class="category-name">DIABETIC CARE PACKAGES</span>
+                    </div>
+                    <div class="category-card" data-category-id="17" data-category-name="PREGNANCY CARE PACKAGE"
+                        data-subcategories="[]" onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-women">
+                            <i class="fa-solid fa-baby"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="18"
-                             data-category-name="SENIOR CITIZEN HEALTH  PACKAGES"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-blood">
-                                                                    <i class="fa-solid fa-notes-medical"></i>
-                                                            </div>
-                            <span class="category-name">SENIOR CITIZEN HEALTH  PACKAGES</span>
+                        <span class="category-name">PREGNANCY CARE PACKAGE</span>
+                    </div>
+                    <div class="category-card" data-category-id="18"
+                        data-category-name="SENIOR CITIZEN HEALTH  PACKAGES" data-subcategories="[]"
+                        onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-blood">
+                            <i class="fa-solid fa-notes-medical"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="19"
-                             data-category-name="HORMONES CARE PACKAGES"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-blood">
-                                                                    <i class="fa-solid fa-notes-medical"></i>
-                                                            </div>
-                            <span class="category-name">HORMONES CARE PACKAGES</span>
+                        <span class="category-name">SENIOR CITIZEN HEALTH PACKAGES</span>
+                    </div>
+                    <div class="category-card" data-category-id="19" data-category-name="HORMONES CARE PACKAGES"
+                        data-subcategories="[]" onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-blood">
+                            <i class="fa-solid fa-notes-medical"></i>
                         </div>
-                                                                    <div class="category-card" 
-                             data-category-id="20"
-                             data-category-name="PCOD HORMONES PACKAGES"
-                             data-subcategories="[]"
-                             onclick="showSubcategories(this)" 
-                             style="cursor: pointer;">
-                            <div class="icon-circle c-women">
-                                                                    <i class="fa-solid fa-baby"></i>
-                                                            </div>
-                            <span class="category-name">PCOD HORMONES PACKAGES</span>
+                        <span class="category-name">HORMONES CARE PACKAGES</span>
+                    </div>
+                    <div class="category-card" data-category-id="20" data-category-name="PCOD HORMONES PACKAGES"
+                        data-subcategories="[]" onclick="showSubcategories(this)" style="cursor: pointer;">
+                        <div class="icon-circle c-women">
+                            <i class="fa-solid fa-baby"></i>
                         </div>
-                                    </div>
+                        <span class="category-name">PCOD HORMONES PACKAGES</span>
+                    </div>
+                </div>
 
                 <!-- Container to show subcategories -->
-                <div id="subcategories-container" class="mt-4" style="display: none; background: #f8f9fa; border-radius: 12px; padding: 20px; border: 1px solid #e9ecef;">
+                <div id="subcategories-container" class="mt-4"
+                    style="display: none; background: #f8f9fa; border-radius: 12px; padding: 20px; border: 1px solid #e9ecef;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h4 id="subcategory-title" class="mb-0" style="color: #0b5c56;"></h4>
-                        <button type="button" class="btn-close" onclick="hideSubcategories()" aria-label="Close"></button>
+                        <button type="button" class="btn-close" onclick="hideSubcategories()"
+                            aria-label="Close"></button>
                     </div>
                     <div class="categories-grid" id="subcategory-list">
                         <!-- Subcategories will be injected here -->
                     </div>
                     <div class="mt-3 text-center">
-                        <a id="view-all-packages-btn" href="#" class="btn btn-outline-primary rounded-pill px-4">View All Packages in this Category</a>
+                        <a id="view-all-packages-btn" href="#" class="btn btn-outline-primary rounded-pill px-4">View
+                            All Packages in this Category</a>
                     </div>
                 </div>
 
@@ -565,9 +545,11 @@
                 </div>
 
                 <div class="search-filter-bar">
-                    <form action="http://localhost/lab-tests" method="GET" class="search-box-wrapper d-flex w-100 align-items-center">
+                    <form action="http://localhost/lab-tests" method="GET"
+                        class="search-box-wrapper d-flex w-100 align-items-center">
                         <input type="text" name="q" class="search-input form-control me-2" placeholder="Search Test">
-                        <button type="submit" class="search-btn btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button type="submit" class="search-btn btn btn-primary"><i
+                                class="fa-solid fa-magnifying-glass"></i></button>
                     </form>
                     <div class="filter-tabs">
                         <button class="tab-btn active">Lifestyle Disorder</button>
@@ -578,35 +560,43 @@
                 </div>
 
                 <div class="concerns-grid">
-                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Infertility'" style="cursor: pointer;">
+                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Infertility'"
+                        style="cursor: pointer;">
                         <div class="concern-circle"><i class="fa-solid fa-seedling"></i></div>
                         <span class="concern-name">Infertility</span>
                     </div>
-                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Allergy'" style="cursor: pointer;">
+                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Allergy'"
+                        style="cursor: pointer;">
                         <div class="concern-circle"><i class="fa-solid fa-virus"></i></div>
                         <span class="concern-name">Allergy</span>
                     </div>
-                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Liver'" style="cursor: pointer;">
+                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Liver'"
+                        style="cursor: pointer;">
                         <div class="concern-circle"><i class="fa-solid fa-face-frown"></i></div>
                         <span class="concern-name">Liver</span>
                     </div>
-                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Heart'" style="cursor: pointer;">
+                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Heart'"
+                        style="cursor: pointer;">
                         <div class="concern-circle"><i class="fa-solid fa-heart-pulse"></i></div>
                         <span class="concern-name">Heart</span>
                     </div>
-                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Lungs'" style="cursor: pointer;">
+                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Lungs'"
+                        style="cursor: pointer;">
                         <div class="concern-circle"><i class="fa-solid fa-lungs"></i></div>
                         <span class="concern-name">Lungs</span>
                     </div>
-                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Kidney'" style="cursor: pointer;">
+                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Kidney'"
+                        style="cursor: pointer;">
                         <div class="concern-circle"><i class="fa-solid fa-shield-virus"></i></div>
                         <span class="concern-name">Kidney</span>
                     </div>
-                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Thyroid'" style="cursor: pointer;">
+                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Thyroid'"
+                        style="cursor: pointer;">
                         <div class="concern-circle"><i class="fa-solid fa-user-doctor"></i></div>
                         <span class="concern-name">Thyroid</span>
                     </div>
-                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Diabetes'" style="cursor: pointer;">
+                    <div class="concern-item" onclick="window.location.href='http://localhost/lab-tests?q=Diabetes'"
+                        style="cursor: pointer;">
                         <div class="concern-circle"><i class="fa-solid fa-droplet"></i></div>
                         <span class="concern-name">Diabetes</span>
                     </div>
@@ -905,114 +895,118 @@
         </div>
 
         <!-- MAIN SITE FOOTER -->
-       
+
     </main>
 
-    
+
     <footer>
-    <div class="container">
-        <div class="footer-grid">
-            <!-- Column 1: Brand Info -->
-            <div class="footer-col brand-col">
-                <h3>PS PathLab</h3>
-                <p>Leading diagnostic service provider committed to delivering accurate and reliable results with cutting-edge technology.</p>
-                <div class="social-links">
-                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
-                    <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
-                    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Column 1: Brand Info -->
+                <div class="footer-col brand-col">
+                    <h3>PS PathLab</h3>
+                    <p>Leading diagnostic service provider committed to delivering accurate and reliable results with
+                        cutting-edge technology.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Column 2: Quick Links -->
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="http://localhost">Home</a></li>
+                        <li><a href="http://localhost/page/about-us">About Us</a></li>
+                        <li><a href="http://localhost/lab-tests">Lab Tests</a></li>
+                        <li><a href="http://localhost/packages">Health Packages</a></li>
+                        <li><a href="http://localhost/blogs">Blogs</a></li>
+                        <li><a href="http://localhost/contact-us">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Popular Tests -->
+                <div class="footer-col">
+                    <h3>Popular Tests</h3>
+                    <ul class="footer-links">
+                        <li><a href="http://localhost/lab-tests?q=CBC">Complete Blood Count</a></li>
+                        <li><a href="http://localhost/lab-tests?q=Thyroid">Thyroid Profile</a></li>
+                        <li><a href="http://localhost/lab-tests?q=Lipid">Lipid Profile</a></li>
+                        <li><a href="http://localhost/lab-tests?q=Diabetes">Diabetes Screening</a></li>
+                        <li><a href="http://localhost/lab-tests?q=Liver">Liver Function Test</a></li>
+                        <li><a href="http://localhost/lab-tests?q=Kidney">Kidney Function Test</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Contact Us -->
+                <div class="footer-col">
+                    <h3>Contact Us</h3>
+                    <ul class="contact-list">
+                        <li class="contact-item">
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <div class="contact-meta">
+                                <h4>9205394886</h4>
+                                <span>Mon-Sun: 7AM - 9PM</span>
+                            </div>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fa-regular fa-envelope"></i>
+                            <div class="contact-meta">
+                                <h4>info@pspathlab.com</h4>
+                            </div>
+                        </li>
+                        <li class="contact-item">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <div class="contact-meta">
+                                <h4>Corporate Office:</h4>
+                                <p style="font-size: 14px; margin-top: 2px;">Delhi / NCR, India</p>
+                            </div>
+                        </li>
+                    </ul>
                 </div>
             </div>
-
-            <!-- Column 2: Quick Links -->
-            <div class="footer-col">
-                <h3>Quick Links</h3>
-                <ul class="footer-links">
-                    <li><a href="http://localhost">Home</a></li>
-                    <li><a href="http://localhost/page/about-us">About Us</a></li>
-                    <li><a href="http://localhost/lab-tests">Lab Tests</a></li>
-                    <li><a href="http://localhost/packages">Health Packages</a></li>
-                    <li><a href="http://localhost/blogs">Blogs</a></li>
-                    <li><a href="http://localhost/contact-us">Contact Us</a></li>
-                </ul>
-            </div>
-
-            <!-- Column 3: Popular Tests -->
-            <div class="footer-col">
-                <h3>Popular Tests</h3>
-                <ul class="footer-links">
-                    <li><a href="http://localhost/lab-tests?q=CBC">Complete Blood Count</a></li>
-                    <li><a href="http://localhost/lab-tests?q=Thyroid">Thyroid Profile</a></li>
-                    <li><a href="http://localhost/lab-tests?q=Lipid">Lipid Profile</a></li>
-                    <li><a href="http://localhost/lab-tests?q=Diabetes">Diabetes Screening</a></li>
-                    <li><a href="http://localhost/lab-tests?q=Liver">Liver Function Test</a></li>
-                    <li><a href="http://localhost/lab-tests?q=Kidney">Kidney Function Test</a></li>
-                </ul>
-            </div>
-
-            <!-- Column 4: Contact Us -->
-            <div class="footer-col">
-                <h3>Contact Us</h3>
-                <ul class="contact-list">
-                    <li class="contact-item">
-                        <i class="fa-solid fa-phone-volume"></i>
-                        <div class="contact-meta">
-                            <h4>9205394886</h4>
-                            <span>Mon-Sun: 7AM - 9PM</span>
-                        </div>
-                    </li>
-                    <li class="contact-item">
-                        <i class="fa-regular fa-envelope"></i>
-                        <div class="contact-meta">
-                            <h4>info@pspathlab.com</h4>
-                        </div>
-                    </li>
-                    <li class="contact-item">
-                        <i class="fa-solid fa-location-dot"></i>
-                        <div class="contact-meta">
-                            <h4>Corporate Office:</h4>
-                            <p style="font-size: 14px; margin-top: 2px;">Delhi / NCR, India</p>
-                        </div>
-                    </li>
-                </ul>
-            </div>
         </div>
-    </div>
-</footer>
-    
-    <link rel="modulepreload" as="script" href="http://localhost/build/assets/app-CjWn8rQq.js" /><link rel="modulepreload" as="script" href="http://localhost/build/assets/index-Dq7h7Pqt.js" /><script type="module" src="http://localhost/build/assets/app-CjWn8rQq.js" data-navigate-track="reload"></script>    
+    </footer>
+
+    <link rel="modulepreload" as="script" href="http://localhost/build/assets/app-CjWn8rQq.js" />
+    <link rel="modulepreload" as="script" href="http://localhost/build/assets/index-Dq7h7Pqt.js" />
+    <script type="module" src="http://localhost/build/assets/app-CjWn8rQq.js" data-navigate-track="reload"></script>
     <div id="announcementPopup" class="announcement-overlay" style="display:none;">
-    <div class="announcement-box shadow-lg">
+        <div class="announcement-box shadow-lg">
 
-        <!-- Close Button -->
-        <button class="close-btn" onclick="closeAnnouncement()">&times;</button>
+            <!-- Close Button -->
+            <button class="close-btn" onclick="closeAnnouncement()">&times;</button>
 
-        <!-- Title -->
-        <h4 class="text-danger fw-bold text-center announcement-title">Need Help Booking a Lab Test? Drop your details Here, We will Call you back.</h4>
-        <hr>
-         <!-- Query Form -->
-                    <form id="announcementEnquiryForm">
+            <!-- Title -->
+            <h4 class="text-danger fw-bold text-center announcement-title">Need Help Booking a Lab Test? Drop your
+                details Here, We will Call you back.</h4>
+            <hr>
+            <!-- Query Form -->
+            <form id="announcementEnquiryForm">
                 <input type="hidden" name="_token" value="Gc2P3nwkk7a0T8XQ2URDINC4vcX7TkkaGfnBYz1J" autocomplete="off">
-                                <input type="text" name="name" id="popupName" class="form-control mb-2" placeholder="Your Name">
-                
-                                <input type="email" name="email" id="popupEmail" class="form-control mb-2" placeholder="Your Email">
-                
-                                <input type="text" name="phone" id="popupPhone" class="form-control mb-2" placeholder="Your Phone">
-                
-                                <textarea name="message" id="popupMessage" class="form-control mb-2" placeholder="Message"></textarea>
-                
+                <input type="text" name="name" id="popupName" class="form-control mb-2" placeholder="Your Name">
+
+                <input type="email" name="email" id="popupEmail" class="form-control mb-2" placeholder="Your Email">
+
+                <input type="text" name="phone" id="popupPhone" class="form-control mb-2" placeholder="Your Phone">
+
+                <textarea name="message" id="popupMessage" class="form-control mb-2" placeholder="Message"></textarea>
+
                 <div class="text-center my-3">
                     <button type="submit" class="btn btn-primary w-100">Submit</button>
                 </div>
             </form>
-        
-               
 
+
+
+        </div>
     </div>
-</div>
 
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

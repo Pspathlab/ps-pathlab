@@ -32,7 +32,7 @@ class CancelExpiredAppointmentJob implements ShouldQueue
             $appointment->appointment_status = 'cancelled';
             $appointment->save();
 
-            \App\Services\AppointmentEmailService::sendPaymentFailedEmail($appointment);
+            \App\Services\AppointmentEmailService::sendExpiredEmail($appointment);
         }
     }
 }

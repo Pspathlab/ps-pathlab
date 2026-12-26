@@ -166,7 +166,7 @@
 
                                     @if(!empty($item['reporting_time']))
                                         <small class="text-muted d-block">
-                                            ⏱ Reporting Time: {{ $item['reporting_time'] }}
+                                            ⏱ Reporting Time: {{ format_reporting_time($item['reporting_time']) }}
                                         </small>
                                     @endif
 

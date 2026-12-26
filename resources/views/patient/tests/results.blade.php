@@ -181,7 +181,13 @@
     @forelse($labs as $lab)
         @php
             $testTotal = $lab->labTestMappings ? $lab->labTestMappings->sum('offer_price') : 0;
-            $pkgTotal = $lab->packageMappings ? $lab->packageMappings->sum('offer_price') : 0;
+            $pkgTotal = 0;
+            if ($lab->packageMappings) {
+                foreach ($lab->packageMappings as $pMap) {
+                    $pkgPrice = $pMap->offer_price ?? ($pMap->package ? ($pMap->package->offer_price ?? ($pMap->package->price ?? 0)) : 0);
+                    $pkgTotal += (float)$pkgPrice;
+                }
+            }
             $totalPrice = $testTotal + $pkgTotal;
             $testMappingIds = $lab->labTestMappings ? $lab->labTestMappings->pluck('id')->values()->toJson() : '[]';
             $packageMappingIds = $lab->packageMappings ? $lab->packageMappings->pluck('id')->values()->toJson() : '[]';
@@ -192,13 +198,6 @@
 
                 <!-- Lab logo -->
                 <div class="col-md-2 text-center">
-                    @if($lab->logo)
-                        <img src="{{ asset('storage/' . $lab->logo) }}" class="lab-logo mb-2" alt="Lab Logo" style="max-height: 55px; width: auto;">
-                    @else
-                        <div class="rounded-circle bg-light text-primary fw-bold mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; font-size: 20px;">
-                            {{ substr($lab->name, 0, 1) }}
-                        </div>
-                    @endif
                     <div class="fw-bold my-1 text-dark">{{ $lab->name }}
                         <a href="{{ route('lab.show', $lab->url) }}" class="ms-1 text-primary"><i class="fa fa-external-link-alt" style="font-size: 11px;"></i></a>
                     </div>
@@ -258,7 +257,7 @@
                     @if($reportingTimes->count() > 0)
                         <div class="fw-bold mb-2 small text-dark">Report Time</div>  
                         @foreach($reportingTimes as $time)
-                            <div class="text-muted small my-1"><i class="fa-regular fa-clock me-1 text-primary"></i> {{ $time }}</div>
+                            <div class="text-muted small my-1"><i class="fa-regular fa-clock me-1 text-primary"></i> {{ format_reporting_time($time) }}</div>
                         @endforeach
                     @endif
                 </div>
@@ -294,11 +293,14 @@
 
                                     @if($lab->packageMappings)
                                         @foreach($lab->packageMappings as $pMap)
+                                            @php
+                                                $pkgPrice = $pMap->offer_price ?? ($pMap->package ? ($pMap->package->offer_price ?? ($pMap->package->price ?? 0)) : 0);
+                                            @endphp
                                             <div class="test-detail-box mb-2 p-2 bg-light rounded">
-                                                <div class="fw-bold small text-danger"><i class="fa fa-box-open text-danger me-1"></i> {{ $pMap->package->package_name }}</div>
-                                                @if($pMap->offer_price)
+                                                <div class="fw-bold small text-danger"><i class="fa fa-box-open text-danger me-1"></i> {{ $pMap->package->package_name ?? 'Package' }}</div>
+                                                @if($pkgPrice > 0)
                                                     <div class="text-danger fw-semibold small">
-                                                        ₹{{ number_format($pMap->offer_price) }}
+                                                        ₹{{ number_format($pkgPrice) }}
                                                     </div>
                                                 @endif
                                             </div>
@@ -319,7 +321,7 @@
 
                     <button type="button"
                             class="btn btn-outline-primary lab-action-btn fw-semibold w-100 rounded-pill py-2"
-                            onclick="handleLabSelection(this, {{ $lab->id }}, {{ $testMappingIds }}, {{ $packageMappingIds }})">
+                            onclick="handleLabSelection(this, {{ $lab->id }}, {{ $testMappingIds }}, {{ $packageMappingIds }}, {{ $totalPrice }})">
                         <i class="fa fa-circle-check me-1"></i> Select Lab
                     </button>
                 </div>
@@ -339,8 +341,43 @@
 </div>
 
 @php
-    $currentTestsData = $selectedTests->map(fn($t) => ['id' => (string)$t->id, 'name' => $t->test_name, 'type' => 'test'])->values()->all();
-    $currentPackagesData = (isset($selectedPackages) ? $selectedPackages : collect())->map(fn($p) => ['id' => (string)$p->id, 'name' => $p->package_name, 'type' => 'package'])->values()->all();
+    $currentTestsData = $selectedTests->map(function($t) use ($labs) {
+        $minPrice = 0;
+        foreach ($labs as $l) {
+            if ($l->labTestMappings) {
+                $m = $l->labTestMappings->firstWhere('test_id', $t->id);
+                if ($m && $m->offer_price && ($minPrice == 0 || $m->offer_price < $minPrice)) {
+                    $minPrice = $m->offer_price;
+                }
+            }
+        }
+        return [
+            'id' => (string)$t->id,
+            'name' => $t->test_name,
+            'type' => 'test',
+            'price' => $minPrice > 0 ? (float)$minPrice : (float)($t->price ?? 0)
+        ];
+    })->values()->all();
+
+    $currentPackagesData = (isset($selectedPackages) ? $selectedPackages : collect())->map(function($p) use ($labs) {
+        $minPrice = 0;
+        foreach ($labs as $l) {
+            if ($l->packageMappings) {
+                $m = $l->packageMappings->firstWhere('package_id', $p->id);
+                $pPrice = ($m && $m->offer_price) ? $m->offer_price : ($p->offer_price ?? $p->price ?? 0);
+                if ($pPrice && ($minPrice == 0 || $pPrice < $minPrice)) {
+                    $minPrice = $pPrice;
+                }
+            }
+        }
+        return [
+            'id' => (string)$p->id,
+            'name' => $p->package_name,
+            'type' => 'package',
+            'price' => $minPrice > 0 ? (float)$minPrice : (float)($p->offer_price ?? $p->price ?? 0)
+        ];
+    })->values()->all();
+
     $allTestsData = \App\Models\Test::select('id', 'test_name')->where('status', 1)->where('show_to_public', 1)->get()->toArray();
 @endphp
 
@@ -490,7 +527,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 let selectedLabId = null;
 
-function handleLabSelection(btn, labId, mappingIds, packageMappingIds = []) {
+function handleLabSelection(btn, labId, mappingIds, packageMappingIds = [], price = 0) {
     const card = btn ? btn.closest('.lab-card') : document.querySelector(`.lab-card[data-lab-id="${labId}"]`);
     const isAlreadyContinue = btn && btn.classList.contains('is-continue-btn');
 
@@ -515,8 +552,11 @@ function handleLabSelection(btn, labId, mappingIds, packageMappingIds = []) {
     });
 
     // Mark clicked card as selected and update its button to 'Continue'
+    let labName = 'Lab';
     if (card) {
         card.classList.add('selected-lab-card');
+        const nameEl = card.querySelector('.fw-bold.text-dark');
+        if (nameEl) labName = nameEl.innerText.split('\n')[0].trim();
     }
     if (btn) {
         btn.classList.remove('btn-outline-primary');
@@ -524,12 +564,17 @@ function handleLabSelection(btn, labId, mappingIds, packageMappingIds = []) {
         btn.innerHTML = 'Continue <i class="fa fa-arrow-right ms-1"></i>';
     }
 
-    // Update floating bottom selection bar button to 'Continue Booking'
+    // Save temp lab selection to localStorage for continuity across pages
+    localStorage.setItem('temp_selected_lab_id', labId);
+    localStorage.setItem('temp_selected_lab_name', labName);
+
+    // Update floating bottom selection bar button to 'Continue Booking' and display total price
     if (typeof updateFloatingBarAction === 'function') {
         updateFloatingBarAction('continue_booking', {
             labId: labId,
             mappingIds: mappingIds,
-            packageMappingIds: packageMappingIds
+            packageMappingIds: packageMappingIds,
+            price: price
         });
     }
 }
@@ -593,6 +638,8 @@ function submitLabToCart(btn, mappingIds, packageMappingIds = []) {
                 } else {
                     localStorage.removeItem('selected_lab_items');
                 }
+                localStorage.removeItem('temp_selected_lab_id');
+                localStorage.removeItem('temp_selected_lab_name');
 
                 document.querySelectorAll('.cartCountBadge').forEach(badge => {
                     badge.textContent = data.cart_count;

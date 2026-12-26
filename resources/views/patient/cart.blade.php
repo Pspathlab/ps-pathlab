@@ -471,6 +471,91 @@
     color: #ffffff;
 }
 
+/* --- BULK SCHEDULE COLLECTION CARD --- */
+.bulk-schedule-card {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 1.5px solid #bae6fd;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(2, 132, 199, 0.06);
+    transition: all 0.3s ease;
+}
+
+.bulk-schedule-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: #0369a1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bulk-schedule-badge {
+    background: #0284c7;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+
+.bulk-schedule-card .schedule-input {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bulk-schedule-card .schedule-input:focus-within {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.bulk-apply-btn {
+    background: #0284c7;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 8.5px 16px;
+    font-weight: 600;
+    font-size: 13.5px;
+    width: 100%;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.bulk-apply-btn:hover {
+    background: #0369a1;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+}
+
+.bulk-apply-btn:active {
+    transform: translateY(0);
+}
+
+.copy-schedule-link {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #0284c7;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s ease;
+}
+.copy-schedule-link:hover {
+    color: #0369a1;
+    text-decoration: underline;
+}
+
 </style>
 
 <div class="cart-wrapper">
@@ -565,8 +650,50 @@
                                             🏥 Set All to Lab Visit
                                         </a>
                                     </li>
+                                    <li><hr class="dropdown-divider my-1"></li>
+                                    <li>
+                                        <a class="dropdown-item rounded py-1.5 fw-semibold text-primary" href="javascript:void(0)" onclick="focusBulkSchedule()">
+                                            📅 Set Schedule for All
+                                        </a>
+                                    </li>
                                 </ul>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- BULK SCHEDULE COLLECTION CARD -->
+                    <div class="bulk-schedule-card" id="bulkScheduleCard">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                            <div class="bulk-schedule-title">
+                                <span>📅</span>
+                                <span id="bulkScheduleHeading">Schedule Collection for All Items</span>
+                                <span class="bulk-schedule-badge" id="bulkTargetBadge">{{ count($cart) }} Items</span>
+                            </div>
+                            <small class="text-muted" id="bulkScheduleSubtitle">
+                                Set date & time once for all filtered items
+                            </small>
+                        </div>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-5 col-6">
+                                <label class="small text-secondary mb-1 fw-bold" style="font-size: 12px;">Collection Date</label>
+                                <div class="schedule-input" id="bulkDateWrapper">
+                                    <input type="date" id="bulkCollectionDate" class="form-control form-control-sm" min="{{ now()->toDateString() }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-6">
+                                <label class="small text-secondary mb-1 fw-bold" style="font-size: 12px;">Time Slot</label>
+                                <div class="schedule-input" id="bulkTimeWrapper">
+                                    <input type="time" id="bulkCollectionTime" class="form-control form-control-sm">
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-12">
+                                <button type="button" class="bulk-apply-btn" id="bulkApplyBtn" onclick="applyBulkSchedule()">
+                                    <i class="fa-solid fa-calendar-check"></i> <span id="bulkApplyBtnText">Apply to All ({{ count($cart) }})</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="bulkScheduleSuccessMsg" class="small text-success fw-bold mt-2" style="display: none;">
+                            <i class="fa-solid fa-circle-check me-1"></i> <span id="bulkSuccessText">Schedule applied successfully!</span>
                         </div>
                     </div>
 
@@ -619,7 +746,7 @@
                                 @if(!empty($item['reporting_time']))
                                     <div class="test-meta">
                                         🕒 Reporting Time 
-                                        <b>{{ $item['reporting_time'] }}</b>
+                                        <b>{{ format_reporting_time($item['reporting_time']) }}</b>
                                     </div>
                                 @endif
 
@@ -638,43 +765,17 @@
 
                         </div>
 
-                    <div class="mt-3">
-                        <div class="service-toggle service-section">
-                            @if($allowHome)
-                                <label>
-                                    <input type="radio"
-                                           name="service_type_{{ $id }}"
-                                           value="Home Visit"
-                                           required
-                                           {{ ($item['service_type'] ?? $serviceType) === 'Home Visit' ? 'checked' : '' }} onchange="updateTestSlot('{{ $id }}')">
-                                    <span>🏠 Home Visit</span>
-                                </label>
-                            @endif
-
-                            @if($allowLab)
-                                <label>
-                                    <input type="radio"
-                                           name="service_type_{{ $id }}"
-                                           value="Lab Visit"
-                                           required
-                                           {{ ($item['service_type'] ?? $serviceType) === 'Lab Visit' ? 'checked' : '' }} onchange="updateTestSlot('{{ $id }}')">
-                                    <span>🏥 Lab Visit</span>
-                                </label>
-                            @endif
-
-                        </div>
-
-                        @if($serviceType !== 'Both')
-                            <small class="text-muted d-block mt-1 home-lab-visit">
-                                Only {{ strtolower($serviceType) }} available
-                            </small>
-                        @endif
-                    </div>
+                        <input type="hidden" name="service_type_{{ $id }}" value="{{ $currentSelectedService }}">
 
                        <div class="schedule-card mt-3 p-2">
-                            <div class="schedule-header">
-                                <div class="schedule-icon">📅</div>
-                                <div>Schedule Collection</div>
+                            <div class="schedule-header d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="schedule-icon">📅</div>
+                                    <div>Schedule Collection</div>
+                                </div>
+                                <a href="javascript:void(0)" class="copy-schedule-link" onclick="copyScheduleToAll('{{ $id }}')" title="Apply this date & time to all items">
+                                    <i class="fa-regular fa-copy"></i> Apply to all
+                                </a>
                             </div>
                             <div class="row g-2">
                                 <div class="col-6">
@@ -1393,6 +1494,172 @@ function confirmAddress() {
 
 let currentCartFilter = 'all';
 
+function updateBulkScheduleUI() {
+    const allTests = document.querySelectorAll('.cart-test');
+    let visibleCount = 0;
+
+    allTests.forEach(test => {
+        const checkedRadio = test.querySelector('input[type="radio"]:checked');
+        const selectedVal = checkedRadio ? checkedRadio.value : (test.dataset.serviceType || 'Home Visit');
+        if (currentCartFilter === 'all' || currentCartFilter === selectedVal) {
+            visibleCount++;
+        }
+    });
+
+    const headingEl = document.getElementById('bulkScheduleHeading');
+    const badgeEl = document.getElementById('bulkTargetBadge');
+    const subtitleEl = document.getElementById('bulkScheduleSubtitle');
+    const btnTextEl = document.getElementById('bulkApplyBtnText');
+    const btnEl = document.getElementById('bulkApplyBtn');
+
+    if (currentCartFilter === 'Home Visit') {
+        if (headingEl) headingEl.textContent = 'Schedule Collection for Home Visit';
+        if (badgeEl) badgeEl.textContent = `${visibleCount} Items`;
+        if (subtitleEl) subtitleEl.textContent = 'Set date & time once for all home visit items';
+        if (btnTextEl) btnTextEl.textContent = `Apply to Home Visit (${visibleCount})`;
+    } else if (currentCartFilter === 'Lab Visit') {
+        if (headingEl) headingEl.textContent = 'Schedule Collection for Lab Visit';
+        if (badgeEl) badgeEl.textContent = `${visibleCount} Items`;
+        if (subtitleEl) subtitleEl.textContent = 'Set date & time once for all lab visit items';
+        if (btnTextEl) btnTextEl.textContent = `Apply to Lab Visit (${visibleCount})`;
+    } else {
+        if (headingEl) headingEl.textContent = 'Schedule Collection for All Items';
+        if (badgeEl) badgeEl.textContent = `${visibleCount} Items`;
+        if (subtitleEl) subtitleEl.textContent = 'Set date & time once for all items';
+        if (btnTextEl) btnTextEl.textContent = `Apply to All (${visibleCount})`;
+    }
+
+    if (btnEl) {
+        btnEl.disabled = (visibleCount === 0);
+        btnEl.style.opacity = (visibleCount === 0) ? '0.6' : '1';
+        btnEl.style.cursor = (visibleCount === 0) ? 'not-allowed' : 'pointer';
+    }
+}
+
+function focusBulkSchedule() {
+    const card = document.getElementById('bulkScheduleCard');
+    const dateInput = document.getElementById('bulkCollectionDate');
+    if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.style.transform = 'scale(1.02)';
+        card.style.boxShadow = '0 6px 20px rgba(2, 132, 199, 0.25)';
+        setTimeout(() => {
+            card.style.transform = 'scale(1)';
+            card.style.boxShadow = '0 2px 10px rgba(2, 132, 199, 0.06)';
+            if (dateInput) dateInput.focus();
+        }, 300);
+    }
+}
+
+function applyBulkSchedule() {
+    const dateInput = document.getElementById('bulkCollectionDate');
+    const timeInput = document.getElementById('bulkCollectionTime');
+    const dateWrapper = document.getElementById('bulkDateWrapper');
+    const timeWrapper = document.getElementById('bulkTimeWrapper');
+    const successMsg = document.getElementById('bulkScheduleSuccessMsg');
+    const successText = document.getElementById('bulkSuccessText');
+
+    if (dateWrapper) dateWrapper.classList.remove('field-error');
+    if (timeWrapper) timeWrapper.classList.remove('field-error');
+
+    const dateVal = dateInput ? dateInput.value.trim() : '';
+    const timeVal = timeInput ? timeInput.value.trim() : '';
+
+    if (!dateVal && !timeVal) {
+        if (dateWrapper) dateWrapper.classList.add('field-error');
+        if (timeWrapper) timeWrapper.classList.add('field-error');
+        alert('Please select a collection date and/or time slot first.');
+        return;
+    }
+
+    const allTests = document.querySelectorAll('.cart-test');
+    const targetCartIds = [];
+
+    allTests.forEach(test => {
+        const checkedRadio = test.querySelector('input[type="radio"]:checked');
+        const selectedVal = checkedRadio ? checkedRadio.value : (test.dataset.serviceType || 'Home Visit');
+
+        if (currentCartFilter === 'all' || currentCartFilter === selectedVal) {
+            const testId = test.dataset.testId;
+            targetCartIds.push(testId);
+
+            // Update item DOM fields
+            const itemDate = test.querySelector('.collection-date');
+            const itemTime = test.querySelector('.collection-time');
+
+            if (dateVal && itemDate) {
+                itemDate.value = dateVal;
+                itemDate.closest('.schedule-input')?.classList.remove('field-error');
+            }
+            if (timeVal && itemTime) {
+                itemTime.value = timeVal;
+                itemTime.closest('.schedule-input')?.classList.remove('field-error');
+            }
+
+            // Remove any field errors from this test's schedule box
+            if (dateVal && timeVal) {
+                test.querySelectorAll('.schedule-card .error-text').forEach(el => el.remove());
+            }
+        }
+    });
+
+    if (targetCartIds.length === 0) {
+        alert('No items match the current filter to schedule.');
+        return;
+    }
+
+    // Persist via Batch AJAX
+    fetch("{{ route('cart.update.batch-slots') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+        },
+        body: JSON.stringify({
+            cart_ids: targetCartIds,
+            collection_date: dateVal || null,
+            collection_time: timeVal || null
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (successMsg) {
+            const filterLabel = currentCartFilter === 'all' ? 'all' : currentCartFilter;
+            if (successText) {
+                successText.textContent = `✓ Schedule successfully applied to ${targetCartIds.length} ${filterLabel} item(s)!`;
+            }
+            successMsg.style.display = 'block';
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 3500);
+        }
+    })
+    .catch(err => {
+        console.error('Batch slot update error:', err);
+    });
+}
+
+function copyScheduleToAll(sourceCartId) {
+    const testRow = document.querySelector(`[data-test-id="${sourceCartId}"]`);
+    if (!testRow) return;
+
+    const itemDate = testRow.querySelector('.collection-date')?.value ?? '';
+    const itemTime = testRow.querySelector('.collection-time')?.value ?? '';
+
+    if (!itemDate && !itemTime) {
+        alert('Please enter a date and/or time for this item first to apply to all.');
+        return;
+    }
+
+    const bulkDate = document.getElementById('bulkCollectionDate');
+    const bulkTime = document.getElementById('bulkCollectionTime');
+
+    if (bulkDate && itemDate) bulkDate.value = itemDate;
+    if (bulkTime && itemTime) bulkTime.value = itemTime;
+
+    applyBulkSchedule();
+}
+
 function refreshCartFilterCounts() {
     const allTests = document.querySelectorAll('.cart-test');
     let countAll = allTests.length;
@@ -1400,8 +1667,10 @@ function refreshCartFilterCounts() {
     let countLab = 0;
 
     allTests.forEach(test => {
+        const testId = test.dataset.testId;
+        const hiddenInput = test.querySelector(`input[name="service_type_${testId}"]`);
         const checkedRadio = test.querySelector('input[type="radio"]:checked');
-        const selectedVal = checkedRadio ? checkedRadio.value : (test.dataset.serviceType || 'Home Visit');
+        const selectedVal = (hiddenInput ? hiddenInput.value : (checkedRadio ? checkedRadio.value : test.dataset.serviceType)) || 'Home Visit';
 
         if (selectedVal === 'Home Visit') {
             countHome++;
@@ -1417,6 +1686,8 @@ function refreshCartFilterCounts() {
     if (elAll) elAll.textContent = countAll;
     if (elHome) elHome.textContent = countHome;
     if (elLab) elLab.textContent = countLab;
+
+    updateBulkScheduleUI();
 }
 
 function filterCartByService(filterType, btnEl = null) {
@@ -1435,8 +1706,10 @@ function filterCartByService(filterType, btnEl = null) {
     let visibleCount = 0;
 
     allTests.forEach(test => {
+        const testId = test.dataset.testId;
+        const hiddenInput = test.querySelector(`input[name="service_type_${testId}"]`);
         const checkedRadio = test.querySelector('input[type="radio"]:checked');
-        const selectedVal = checkedRadio ? checkedRadio.value : (test.dataset.serviceType || 'Home Visit');
+        const selectedVal = (hiddenInput ? hiddenInput.value : (checkedRadio ? checkedRadio.value : test.dataset.serviceType)) || 'Home Visit';
 
         if (filterType === 'all') {
             test.style.display = 'flex';
@@ -1463,8 +1736,14 @@ function setAllCartService(serviceType) {
 
     allTests.forEach(test => {
         const testId = test.dataset.testId;
+        const hiddenInput = test.querySelector(`input[name="service_type_${testId}"]`);
         const targetRadio = test.querySelector(`input[name="service_type_${testId}"][value="${serviceType}"]`);
-        if (targetRadio) {
+        if (hiddenInput) {
+            hiddenInput.value = serviceType;
+            test.dataset.serviceType = serviceType;
+            updateTestSlot(testId);
+            updatedCount++;
+        } else if (targetRadio) {
             targetRadio.checked = true;
             test.dataset.serviceType = serviceType;
             updateTestSlot(testId);
@@ -1487,19 +1766,6 @@ function validateCartAndProceed() {
     document.querySelectorAll('.error-text').forEach(el => el.remove());
 
     document.querySelectorAll('.cart-test').forEach(test => {
-
-        /* ---------- SERVICE TYPE ---------- */
-        let serviceSelected = test.querySelector('input[type="radio"]:checked');
-        let serviceBox = test.querySelector('.service-section');
-
-        if (!serviceSelected) {
-            hasError = true;
-            serviceBox.classList.add('field-error');
-            serviceBox.insertAdjacentHTML(
-                'afterend',
-                '<div class="error-text">Please select service type</div>'
-            );
-        }
 
         /* ---------- DATE ---------- */
         let dateInput = test.querySelector('.collection-date');
@@ -1543,7 +1809,9 @@ function updateTestSlot(cartId) {
     const testRow = document.querySelector(`[data-test-id="${cartId}"]`);
     if (!testRow) return;
 
-    const service = testRow.querySelector('input[type="radio"]:checked')?.value ?? null;
+    const hiddenInput = testRow.querySelector(`input[name="service_type_${cartId}"]`);
+    const radioInput = testRow.querySelector('input[type="radio"]:checked');
+    const service = (hiddenInput ? hiddenInput.value : (radioInput ? radioInput.value : testRow.dataset.serviceType)) ?? null;
     const date = testRow.querySelector('.collection-date')?.value ?? null;
     const time = testRow.querySelector('.collection-time')?.value ?? null;
 

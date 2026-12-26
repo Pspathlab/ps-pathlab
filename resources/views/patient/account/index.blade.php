@@ -1355,8 +1355,7 @@ function saveAddress() {
 
 
 
-document.addEventListener('DOMContentLoaded', function () {
-
+function activateTabFromHash() {
     const hash = window.location.hash.replace('#', '') || 'profile';
 
     // reset sidebar
@@ -1375,7 +1374,10 @@ document.addEventListener('DOMContentLoaded', function () {
         activeLink.classList.add('active');
         activeTab.classList.remove('d-none');
     }
-});
+}
+
+document.addEventListener('DOMContentLoaded', activateTabFromHash);
+window.addEventListener('hashchange', activateTabFromHash);
 
 
 

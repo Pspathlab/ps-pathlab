@@ -20,7 +20,12 @@ class AppointmentPaymentLinkMail extends Mailable
 
     public function build()
     {
-        $this->appointment->loadMissing(['patient']);
+        $this->appointment->loadMissing([
+            'patient',
+            'items.labTestMapping.test',
+            'items.directTest',
+            'items.package'
+        ]);
 
         return $this->subject('Complete your appointment payment')
             ->view('emails.appointment.payment-link', [

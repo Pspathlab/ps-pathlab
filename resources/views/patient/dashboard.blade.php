@@ -986,8 +986,8 @@
     pointer-events: none;
 }
 .promo-left {
-    flex: 1 1 58%;
-    min-width: 0;
+    flex: 0 0 52%;
+    max-width: 54%;
     padding-bottom: 16px;
     display: flex;
     flex-direction: column;
@@ -1034,28 +1034,30 @@
     transform: translateY(-1px);
 }
 .promo-right {
-    flex: 0 0 42%;
-    max-width: 44%;
+    flex: 1 1 48%;
     position: relative;
     display: flex;
     align-items: flex-end;
-    justify-content: flex-end;
+    justify-content: flex-start;
     padding-right: 0;
+    margin-left: -25px;
+    z-index: 1;
 }
 .promo-img {
-    width: 100%;
-    min-width: 120px;
-    max-width: 165px;
-    height: auto;
+    width: auto;
+    max-width: 155px;
+    height: 100%;
+    max-height: 145px;
     object-fit: contain;
+    object-position: left bottom;
     display: block;
     align-self: flex-end;
     z-index: 1;
 }
 .promo-burst {
     position: absolute;
-    right: 2px;
-    top: 4px;
+    right: 4px;
+    top: 6px;
     background: #ffd600;
     color: #0b2546;
     font-size: clamp(0.46rem, 1.6vw, 0.52rem);
@@ -2209,18 +2211,18 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                     <span>Popular Searches:</span>
                     @if(isset($popularSearches) && $popularSearches->count() > 0)
                         @foreach($popularSearches as $item)
-                            <a href="{{ route('home.search') }}?{{ $item['type'] === 'package' ? 'packages=' . $item['id'] . '&items=' . urlencode($item['name']) : 'items=' . urlencode($item['name']) }}"
-                               onclick="event.preventDefault(); goToPopularSearch('{{ addslashes($item['name']) }}', '{{ $item['type'] }}', {{ $item['id'] }});">
+                            <a href="{{ $item['type'] === 'package' ? route('packages.index') . '?q=' . urlencode($item['name']) : ($item['department_id'] == 1 ? route('tests.index') . '?department[]=1&q=' . urlencode($item['name']) : route('tests.index') . '?q=' . urlencode($item['name'])) }}"
+                               onclick="event.preventDefault(); goToPopularSearch('{{ addslashes($item['name']) }}', '{{ $item['type'] }}', {{ $item['id'] ?? 'null' }}, {{ $item['department_id'] ?? 'null' }});">
                                 {{ $item['name'] }}
                             </a>
                         @endforeach
                     @else
-                        <a href="{{ route('home.search') }}?items=CBC" onclick="event.preventDefault(); goToPopularSearch('CBC', 'test');">Complete Blood Count (CBC)</a>
-                        <a href="{{ route('home.search') }}?items=Thyroid" onclick="event.preventDefault(); goToPopularSearch('Thyroid', 'test');">Thyroid Profile</a>
-                        <a href="{{ route('home.search') }}?items=Lipid" onclick="event.preventDefault(); goToPopularSearch('Lipid', 'test');">Lipid Profile</a>
-                        <a href="{{ route('home.search') }}?items=Diabetes" onclick="event.preventDefault(); goToPopularSearch('Diabetes', 'test');">Diabetes Screening</a>
-                        <a href="{{ route('home.search') }}?items=Vitamin" onclick="event.preventDefault(); goToPopularSearch('Vitamin', 'test');">Vitamin D</a>
-                        <a href="{{ route('home.search') }}?items=Liver" onclick="event.preventDefault(); goToPopularSearch('Liver', 'test');">Liver Function Test</a>
+                        <a href="{{ route('tests.index') }}?q=CBC" onclick="event.preventDefault(); goToPopularSearch('CBC', 'test', null, null);">Complete Blood Count (CBC)</a>
+                        <a href="{{ route('tests.index') }}?q=Thyroid" onclick="event.preventDefault(); goToPopularSearch('Thyroid', 'test', null, null);">Thyroid Profile</a>
+                        <a href="{{ route('tests.index') }}?q=Lipid" onclick="event.preventDefault(); goToPopularSearch('Lipid', 'test', null, null);">Lipid Profile</a>
+                        <a href="{{ route('tests.index') }}?q=Diabetes" onclick="event.preventDefault(); goToPopularSearch('Diabetes', 'test', null, null);">Diabetes Screening</a>
+                        <a href="{{ route('tests.index') }}?q=Vitamin" onclick="event.preventDefault(); goToPopularSearch('Vitamin', 'test', null, null);">Vitamin D</a>
+                        <a href="{{ route('tests.index') }}?q=Liver" onclick="event.preventDefault(); goToPopularSearch('Liver', 'test', null, null);">Liver Function Test</a>
                     @endif
                 </div>
 
@@ -2253,11 +2255,11 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                         <a href="{{ route('packages.index') }}" class="promo-btn">View Packages <i class="fa-solid fa-arrow-right-long ms-1"></i></a>
                     </div>
                     <div class="promo-right">
+                        <img src="{{ asset('frontend/family_health_transparent.png') }}" alt="Family Health Checkups" class="promo-img">
                         <div class="promo-burst">
                             <span>Healthy<br>Families<br>Happier<br>Lives</span>
                             <i class="fa-solid fa-heart"></i>
                         </div>
-                        <img src="{{ asset('frontend/family_health_transparent.png') }}" alt="Family Health Checkups" class="promo-img">
                     </div>
                 </div>
 
@@ -2602,7 +2604,7 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                                 $minPrice = $lowestPriceMapping ? $lowestPriceMapping->offer_price : 0;
                                 $mrpPrice = $lowestPriceMapping ? $lowestPriceMapping->mrp_price : 0;
                                 $discount = ($mrpPrice > 0 && $minPrice > 0 && $mrpPrice > $minPrice) ? round((($mrpPrice - $minPrice) / $mrpPrice) * 100) : 0;
-                                $reportTime = $lowestPriceMapping ? $lowestPriceMapping->reporting_time : 'N/A';
+                                $reportTime = $lowestPriceMapping ? format_reporting_time($lowestPriceMapping->reporting_time, '24 Hrs') : '24 Hrs';
                                 $paramsCount = is_array($test->including_parameter) ? count($test->including_parameter) : 1;
                             @endphp
                             <div class="swiper-slide test-card">
@@ -2627,7 +2629,7 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                                         @endif
                                     </div>
                                     <button type="button" 
-                                            onclick="toggleItemSelection({{ $test->id }}, '{{ addslashes($test->test_name) }}', 'test')" 
+                                            onclick="toggleItemSelection({{ $test->id }}, '{{ addslashes($test->test_name) }}', 'test', {{ $minPrice ?? 0 }})" 
                                             class="add-to-cart-btn card-action-btn w-100 text-center d-block border-0" 
                                             data-selection-id="{{ $test->id }}" 
                                             data-selection-type="test" 
@@ -2677,12 +2679,12 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                                 
                                 $activeMappings = $package->packageMappings;
                                 $lowestPriceMapping = $activeMappings->sortBy('offer_price')->first();
-                                $minPrice = $lowestPriceMapping ? $lowestPriceMapping->offer_price : $package->offer_price;
-                                $mrpPrice = $lowestPriceMapping ? $lowestPriceMapping->mrp_price : $package->mrp_price;
+                                $minPrice = ($lowestPriceMapping && $lowestPriceMapping->offer_price) ? $lowestPriceMapping->offer_price : $package->offer_price;
+                                $mrpPrice = ($lowestPriceMapping && $lowestPriceMapping->mrp_price) ? $lowestPriceMapping->mrp_price : $package->mrp_price;
                                 $discount = ($mrpPrice > 0 && $minPrice > 0 && $mrpPrice > $minPrice) ? round((($mrpPrice - $minPrice) / $mrpPrice) * 100) : 0;
                                 
                                 $paramsCount = max($package->total_parameter, 1);
-                                $reportingTime = $lowestPriceMapping ? $lowestPriceMapping->reporting_time : $package->reporting_time;
+                                $reportingTime = $lowestPriceMapping ? format_reporting_time($lowestPriceMapping->reporting_time, '24 Hrs') : format_reporting_time($package->reporting_time, '24 Hrs');
                             @endphp
                             <div class="swiper-slide package-card {{ $loop->iteration == 2 ? 'popular-pack' : '' }}">
                                 @if($loop->iteration == 2)
@@ -2697,7 +2699,7 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                                     <div class="pack-meta">
                                         <span><i class="fa-regular fa-circle-check"></i>
                                             {{ $paramsCount }} parameters</span>
-                                        <span><i class="fa-regular fa-clock"></i> {{ $reportingTime ?? '24 hours' }}</span>
+                                        <span><i class="fa-regular fa-clock"></i> {{ $reportingTime ?: '24 Hrs' }}</span>
                                     </div>
                                     <div class="pack-target">
                                         <i class="fa-solid fa-users"></i> Adults & Seniors
@@ -2729,16 +2731,14 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                                     </div>
                                 </div>
                                     <div class="package-card-footer mt-auto pt-3 border-top w-100">
-                                        @if($minPrice > 0)
-                                            <div class="price-row mb-3">
-                                                <span class="current-price">₹{{ number_format($minPrice ?? 0) }}</span>
-                                                @if(($mrpPrice ?? 0) > ($minPrice ?? 0))
-                                                    <span class="original-price">₹{{ number_format($mrpPrice ?? 0) }}</span>
-                                                @endif
-                                            </div>
-                                        @endif
+                                        <div class="price-row mb-3">
+                                            <span class="current-price">₹{{ number_format($minPrice ?? 0) }}</span>
+                                            @if(($mrpPrice ?? 0) > ($minPrice ?? 0))
+                                                <span class="original-price">₹{{ number_format($mrpPrice ?? 0) }}</span>
+                                            @endif
+                                        </div>
                                         <button type="button" 
-                                                onclick="toggleItemSelection({{ $package->id }}, '{{ addslashes($package->package_name) }}', 'package')" 
+                                                onclick="toggleItemSelection({{ $package->id }}, '{{ addslashes($package->package_name) }}', 'package', {{ $minPrice ?? 0 }})" 
                                                 class="add-to-cart-btn card-action-btn text-center d-block border-0 w-100" 
                                                 data-selection-id="{{ $package->id }}" 
                                                 data-selection-type="package" 
@@ -2889,7 +2889,8 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
         </section>
         @endif
 
-        <!-- FAQ SECTION -->
+        <!-- FAQ SECTION (DYNAMIC FROM DATABASE) -->
+        @if(isset($faqs) && count($faqs) > 0)
         <section class="section-faq py-5" style="background: #f8fafc;">
             <div class="container" style="max-width: 960px;">
                 <div class="section-title-block text-center mb-4">
@@ -2899,56 +2900,25 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                 </div>
 
                 @php
-                    $defaultFaqs = [
-                        [
-                            'question' => 'How do I book a lab test or health package online?',
-                            'answer' => 'Booking is simple! Search for your required test or health package using the search bar, click "Book Now" or "Add to Cart", choose your preferred date and time slot, enter your address for sample collection, and proceed to checkout.'
-                        ],
-                        [
-                            'question' => 'How is the home sample collection conducted?',
-                            'answer' => 'A trained and certified phlebotomist visits your doorstep at your selected time slot. They follow strict sterile protocols, use single-use sealed vacutainers, and safely transport samples in temperature-controlled bags.'
-                        ],
-                        [
-                            'question' => 'When and how will I receive my test reports?',
-                            'answer' => 'Most routine blood and urine test reports are delivered within 6 to 24 hours. You will receive an SMS and WhatsApp alert with a secure download link, and you can also download them anytime from your Patient Account.'
-                        ],
-                        [
-                            'question' => 'Do I need to fast before taking a blood test?',
-                            'answer' => 'Certain tests like Fasting Blood Sugar (FBS), Lipid Profile, and Complete Health Checkups require 8 to 12 hours of overnight fasting. Drinking plain water is usually permitted. Specific fasting instructions are detailed on each test page.'
-                        ],
-                        [
-                            'question' => 'Are PS Pathlab test reports NABL accredited and accepted by doctors?',
-                            'answer' => 'Yes, 100%! All tests are processed in our NABL-accredited and ISO-certified high-precision laboratories under the supervision of qualified pathologists and MD doctors. Our reports are accepted nationwide.'
-                        ],
-                        [
-                            'question' => 'How can I track the live status of my sample or report?',
-                            'answer' => 'You can click on the "Track Order" link in the top menu or log in to your Patient Account using your mobile number and OTP to view the live status of sample collection, processing, and report generation.'
-                        ],
-                        [
-                            'question' => 'What safety and hygiene measures are followed during sample collection?',
-                            'answer' => 'Our phlebotomists wear fresh gloves, masks, and sanitization gear for every visit. We use 100% sterile, single-use needle kits and barcoded vacutainers to ensure zero cross-contamination and accurate patient identification.'
-                        ]
-                    ];
-
-                    $faqList = (isset($faqs) && count($faqs) > 0) ? $faqs : $defaultFaqs;
                     $initialFaqCount = 5;
                 @endphp
 
                 <div class="accordion custom-faq-accordion" id="homeFaqAccordion">
-                    @foreach($faqList as $idx => $item)
+                    @foreach($faqs as $idx => $faq)
                         @php
-                            $q = is_array($item) ? $item['question'] : $item->question;
-                            $a = is_array($item) ? $item['answer'] : $item->answer;
+                            $q = is_array($faq) ? $faq['question'] : $faq->question;
+                            $a = is_array($faq) ? $faq['answer'] : $faq->answer;
+                            $faqId = is_array($faq) ? ($faq['id'] ?? $idx) : ($faq->id ?? $idx);
                             $isFirst = ($idx === 0);
                             $isExtra = ($idx >= $initialFaqCount);
                         @endphp
                         <div class="accordion-item mb-3 border-0 shadow-sm rounded-3 overflow-hidden {{ $isExtra ? 'faq-hidden-item' : '' }}" style="{{ $isExtra ? 'display: none;' : '' }}">
-                            <h2 class="accordion-header" id="faqHeading{{ $idx }}">
-                                <button class="accordion-button {{ $isFirst ? '' : 'collapsed' }} fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse{{ $idx }}" aria-expanded="{{ $isFirst ? 'true' : 'false' }}" aria-controls="faqCollapse{{ $idx }}" style="background: #ffffff; color: #002d51; font-size: 1.02rem; padding: 18px 22px;">
+                            <h2 class="accordion-header" id="faqHeading{{ $faqId }}">
+                                <button class="accordion-button {{ $isFirst ? '' : 'collapsed' }} fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse{{ $faqId }}" aria-expanded="{{ $isFirst ? 'true' : 'false' }}" aria-controls="faqCollapse{{ $faqId }}" style="background: #ffffff; color: #002d51; font-size: 1.02rem; padding: 18px 22px;">
                                     <i class="fa-regular fa-circle-question text-primary me-2"></i> {{ $q }}
                                 </button>
                             </h2>
-                            <div id="faqCollapse{{ $idx }}" class="accordion-collapse collapse {{ $isFirst ? 'show' : '' }}" aria-labelledby="faqHeading{{ $idx }}" data-bs-parent="#homeFaqAccordion">
+                            <div id="faqCollapse{{ $faqId }}" class="accordion-collapse collapse {{ $isFirst ? 'show' : '' }}" aria-labelledby="faqHeading{{ $faqId }}" data-bs-parent="#homeFaqAccordion">
                                 <div class="accordion-body text-secondary" style="font-size: 0.95rem; line-height: 1.6; background: #ffffff; padding: 0 22px 20px 22px; border-top: 1px solid #f1f5f9;">
                                     {!! $a !!}
                                 </div>
@@ -2958,7 +2928,7 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                 </div>
 
                 <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mt-4">
-                    @if(count($faqList) > $initialFaqCount)
+                    @if(count($faqs) > $initialFaqCount)
                         <button type="button" id="btnToggleFaqs" class="btn-toggle-view-more" onclick="toggleHomeFaqs()">
                             <span>View More FAQs</span> <span class="btn-icon-circle"><i class="fa-solid fa-chevron-down"></i></span>
                         </button>
@@ -2969,8 +2939,13 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                 </div>
             </div>
         </section>
+        @endif
 
         <!-- PATIENT REVIEWS / TESTIMONIALS SECTION (BELOW FAQ) -->
+        @php
+            $reviewsList = isset($reviews) ? $reviews : [];
+        @endphp
+        @if(count($reviewsList) > 0)
         <section class="section-reviews py-5" style="background: #ffffff;">
             <div class="container">
                 <div class="section-title-block text-center mb-4">
@@ -2996,47 +2971,6 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                         'linear-gradient(135deg, #db2777 0%, #be185d 100%)',
                         'linear-gradient(135deg, #4f46e5 0%, #3730a3 100%)',
                     ];
-
-                    $defaultReviews = [
-                        [
-                            'review_by' => 'Rashika Sharma',
-                            'rating' => 5,
-                            'message' => 'I have a very good experience with PS PathLab. The phlebotomist arrived right on time for home sample collection and the staff was extremely cooperative. Received my accurate test reports within 8 hours!',
-                            'created_at' => now()->subDays(2)
-                        ],
-                        [
-                            'review_by' => 'Dr. Harshita Verma',
-                            'rating' => 5,
-                            'message' => 'Great experience, knowledgeable and polite staff. Highly recommend PS PathLab for routine blood tests and full body health packages. The online report tracking was seamless.',
-                            'created_at' => now()->subDays(5)
-                        ],
-                        [
-                            'review_by' => 'Kamal Kapoor',
-                            'rating' => 5,
-                            'message' => 'Super fast results, got my reports online on WhatsApp and SMS. The painless sample collection process was commendable. Very satisfied with PS PathLab service!',
-                            'created_at' => now()->subDays(8)
-                        ],
-                        [
-                            'review_by' => 'Ananya Sen',
-                            'rating' => 5,
-                            'message' => 'Booked the Comprehensive Health Package for my parents. The home collection technician took great care and followed sterile protocols. Excellent customer support as well.',
-                            'created_at' => now()->subDays(12)
-                        ],
-                        [
-                            'review_by' => 'Vikram Malhotra',
-                            'rating' => 5,
-                            'message' => 'NABL accredited quality at very affordable pricing compared to other labs. The barcoded samples gave complete peace of mind. Will definitely book again.',
-                            'created_at' => now()->subDays(15)
-                        ],
-                        [
-                            'review_by' => 'Pooja Iyer',
-                            'rating' => 5,
-                            'message' => 'Booked a Thyroid and Vitamin D test online. The entire booking to report generation workflow was extremely smooth and hassle-free.',
-                            'created_at' => now()->subDays(20)
-                        ]
-                    ];
-
-                    $reviewsList = (isset($reviews) && count($reviews) > 0) ? $reviews : $defaultReviews;
                 @endphp
 
                 <div class="swiper-container-wrapper mt-3" id="reviews-swiper-wrapper">
@@ -3104,6 +3038,7 @@ section:not(.hero):not(.hero-desktop):not(.hero-v2-wrapper),
                 </div>
             </div>
         </section>
+        @endif
 
         <!-- NEED HELP CTA BANNER -->
         <div class="cta-banner-section">
@@ -3456,14 +3391,18 @@ function removeTag(test) {
     renderTags();
 }
 
-// Handles clicking on Popular Search pills / tags -> redirects single test/package to Your Selected Tests & Packages page
-window.goToPopularSearch = function(name, type, id) {
+// Handles clicking on Popular Search pills / tags -> redirects single test/package to tests or packages page
+window.goToPopularSearch = function(name, type, id, department_id) {
     const city = localStorage.getItem("selectedCity") || "";
     let url;
-    if (type === 'package' && id) {
-        url = "{{ route('home.search') }}?packages=" + encodeURIComponent(id) + "&items=" + encodeURIComponent(name);
+    if (type === 'package') {
+        url = "{{ route('packages.index') }}?q=" + encodeURIComponent(name);
     } else {
-        url = "{{ route('home.search') }}?items=" + encodeURIComponent(name);
+        if (department_id == 1) {
+            url = "{{ route('tests.index') }}?department[]=1&q=" + encodeURIComponent(name);
+        } else {
+            url = "{{ route('tests.index') }}?q=" + encodeURIComponent(name);
+        }
     }
     if (city) {
         url += "&city=" + encodeURIComponent(city);
@@ -3473,7 +3412,7 @@ window.goToPopularSearch = function(name, type, id) {
 
 // Handles clicking on Popular Search pills / tags for backward compatibility
 window.selectPopularSearch = function(testName) {
-    window.goToPopularSearch(testName, 'test');
+    window.goToPopularSearch(testName, 'test', null, null);
 };
 
 // Primary search execution redirector

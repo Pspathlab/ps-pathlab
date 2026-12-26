@@ -100,17 +100,12 @@ class AppointmentEmailService
             Log::warning('Appointment payment failed email skipped: missing appointment or patient.', [
                 'appointment_id' => $appointment?->id,
             ]);
+
             return false;
         }
 
         $email = trim((string) $appointment->patient->email);
-
         if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            Log::warning('Appointment payment failed email skipped: missing or invalid patient email.', [
-                'appointment_id' => $appointment->id,
-                'patient_id' => $appointment->patient_id,
-                'email' => $email,
-            ]);
             return false;
         }
 
@@ -119,9 +114,71 @@ class AppointmentEmailService
 
             return true;
         } catch (\Throwable $e) {
-            Log::error('Appointment payment failed email failed: '.$e->getMessage(), [
+            Log::error('Appointment payment failed email error: '.$e->getMessage());
+
+            return false;
+        }
+    }
+
+    public static function sendPaymentSuccessEmail(Appointment $appointment): bool
+    {
+        $appointment = Appointment::with([
+            'patient',
+            'items.labTestMapping.test',
+            'items.directTest',
+            'items.package',
+        ])->find($appointment->id);
+
+        if (! $appointment || ! $appointment->patient) {
+            return false;
+        }
+
+        $email = trim((string) $appointment->patient->email);
+
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        try {
+            Mail::to($email)->send(new \App\Mail\AppointmentPaymentSuccessMail($appointment));
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::error('Appointment payment success email failed: '.$e->getMessage(), [
                 'appointment_id' => $appointment->id,
-                'patient_id' => $appointment->patient_id,
+                'email' => $email,
+            ]);
+
+            return false;
+        }
+    }
+
+    public static function sendExpiredEmail(Appointment $appointment): bool
+    {
+        $appointment = Appointment::with([
+            'patient',
+            'items.labTestMapping.test',
+            'items.directTest',
+            'items.package',
+        ])->find($appointment->id);
+
+        if (! $appointment || ! $appointment->patient) {
+            return false;
+        }
+
+        $email = trim((string) $appointment->patient->email);
+
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        try {
+            Mail::to($email)->send(new \App\Mail\AppointmentExpiredMail($appointment));
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::error('Appointment expired email failed: '.$e->getMessage(), [
+                'appointment_id' => $appointment->id,
                 'email' => $email,
             ]);
 

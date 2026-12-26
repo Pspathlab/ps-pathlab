@@ -152,7 +152,7 @@
             <div class="card-soft p-3 mb-3">
                 <div class="fw-semibold">
                     Reporting Time:
-                    <span>{{ $package->reporting_time ?? 'N/A' }}</span>
+                    <span>{{ format_reporting_time($package->reporting_time, '24 Hrs') }}</span>
                 </div>
             </div>
 
@@ -178,7 +178,7 @@
                             data-selection-type="package" 
                             data-btn-style="primary" 
                             data-default-text="<i class='fa-solid fa-cart-shopping me-1'></i> Add to Cart" 
-                            onclick="toggleItemSelection({{ $package->id }}, '{{ addslashes($package->package_name) }}', 'package')">
+                            onclick="toggleItemSelection({{ $package->id }}, '{{ addslashes($package->package_name) }}', 'package', {{ $mapping?->offer_price ?? $package->offer_price ?? $package->price ?? 0 }})">
                         <i class="fa-solid fa-cart-shopping me-1"></i> Add to Cart
                     </button>
 

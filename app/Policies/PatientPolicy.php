@@ -2,42 +2,107 @@
 
 namespace App\Policies;
 
-use App\Models\Patient;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Models\Patient;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class PatientPolicy
 {
     use HandlesAuthorization;
 
+    /**
+     * Determine whether the user can view any models.
+     */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('view_any_Patient');
+        return $user->can('view_any_patient');
     }
 
-    public function view(User $user, Patient $Patient): bool
+    /**
+     * Determine whether the user can view the model.
+     */
+    public function view(User $user, Patient $patient): bool
     {
-        return $user->hasPermissionTo('view_Patient');
+        return $user->can('view_patient');
     }
 
+    /**
+     * Determine whether the user can create models.
+     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('create_Patient');
+        return $user->can('create_patient');
     }
 
-    public function update(User $user, Patient $Patient): bool
+    /**
+     * Determine whether the user can update the model.
+     */
+    public function update(User $user, Patient $patient): bool
     {
-        return $user->hasPermissionTo('edit_Patient');
+        return $user->can('update_patient');
     }
 
-    public function delete(User $user, Patient $Patient): bool
+    /**
+     * Determine whether the user can delete the model.
+     */
+    public function delete(User $user, Patient $patient): bool
     {
-        return $user->hasPermissionTo('delete_Patient');
+        return $user->can('delete_patient');
     }
-    
-     public function deleteAny(User $user): bool
+
+    /**
+     * Determine whether the user can bulk delete.
+     */
+    public function deleteAny(User $user): bool
     {
-        return $user->can('delete_any_Patient');
+        return $user->can('delete_any_patient');
+    }
+
+    /**
+     * Determine whether the user can permanently delete.
+     */
+    public function forceDelete(User $user, Patient $patient): bool
+    {
+        return $user->can('force_delete_patient');
+    }
+
+    /**
+     * Determine whether the user can permanently bulk delete.
+     */
+    public function forceDeleteAny(User $user): bool
+    {
+        return $user->can('force_delete_any_patient');
+    }
+
+    /**
+     * Determine whether the user can restore.
+     */
+    public function restore(User $user, Patient $patient): bool
+    {
+        return $user->can('restore_patient');
+    }
+
+    /**
+     * Determine whether the user can bulk restore.
+     */
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('restore_any_patient');
+    }
+
+    /**
+     * Determine whether the user can replicate.
+     */
+    public function replicate(User $user, Patient $patient): bool
+    {
+        return $user->can('replicate_patient');
+    }
+
+    /**
+     * Determine whether the user can reorder.
+     */
+    public function reorder(User $user): bool
+    {
+        return $user->can('reorder_patient');
     }
 }

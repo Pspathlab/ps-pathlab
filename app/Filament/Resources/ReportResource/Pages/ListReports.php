@@ -9,10 +9,7 @@ use Filament\Resources\Pages\ListRecords;
 class ListReports extends ListRecords
 {
     protected static string $resource = ReportResource::class;
-   	public function getTableRecordKey($record): string
-		{
-		    return (string) $record->record_id;
-		}
+
     protected function getHeaderActions(): array
     {
         return [

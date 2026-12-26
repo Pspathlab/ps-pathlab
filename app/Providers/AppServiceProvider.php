@@ -27,7 +27,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if (!function_exists('format_reporting_time')) {
+            require_once app_path('Helpers/helpers.php');
+        }
     }
 
     /**
