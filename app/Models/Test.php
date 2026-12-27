@@ -8,7 +8,8 @@ class Test extends Model
 {
     protected $fillable = [
         'test_type', 'test_name', 'test_code', 'department_id', 'sub_department_id',
-        'sample_type', 'sample_collection_instructions', 'test_description', 'multiple_test_names', 'including_parameter', 'image'
+        'sample_type', 'sample_collection_instructions', 'test_description', 'multiple_test_names', 'including_parameter', 'image',
+        'status', 'show_to_public', 'popular'
     ];
 
     protected $casts = [

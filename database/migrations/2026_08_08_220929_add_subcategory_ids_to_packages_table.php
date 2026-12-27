@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('packages', function (Blueprint $table) {
-            $table->json('subcategory_ids')->nullable()->after('category_ids');
-        });
+        if (!Schema::hasColumn('packages', 'subcategory_ids')) {
+            Schema::table('packages', function (Blueprint $table) {
+                $table->json('subcategory_ids')->nullable()->after('category_ids');
+            });
+        }
     }
 
     /**

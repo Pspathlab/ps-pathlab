@@ -16,7 +16,7 @@ class Lab extends Model
 	    'trust_matter', 'logo', 'lab_certificate', 'lab_photo', 'location', 'rating', 'landing_certifications',
 	    'center_phone_number', 'home_collection_facility', 'home_collection_charges', 'home_collection_number',
 	    'about_us', 'home_collection_timing', 'home_collection_sunday_timing', 'our_branches', 'services',
-	    'facility', 'payment_modes', 'navigation', 'testimonials', 'extra_description'
+	    'facility', 'payment_modes', 'navigation', 'testimonials', 	    'extra_description', 'status', 'booking_status'
 	];                                
 		protected $casts = [
 		    'services' => 'array',
