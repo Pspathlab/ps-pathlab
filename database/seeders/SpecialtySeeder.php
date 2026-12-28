@@ -77,17 +77,18 @@ class SpecialtySeeder extends Seeder
         ];
 
         foreach ($data as $categoryName => $specialties) {
-            $category = SpecialtyCategory::create([
-                'name' => $categoryName,
-                'icon' => null, // you can manually update later
-                'order' => 0,
-            ]);
+            $category = SpecialtyCategory::updateOrCreate(
+                ['name' => $categoryName],
+                ['icon' => null, 'order' => 0]
+            );
 
             foreach ($specialties as $specialtyName) {
-                Specialty::create([
-                    'name' => $specialtyName,
-                    'specialty_category_id' => $category->id,
-                ]);
+                Specialty::updateOrCreate(
+                    [
+                        'name' => $specialtyName,
+                        'specialty_category_id' => $category->id,
+                    ]
+                );
             }
         }
     }
